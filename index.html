@@ -1,0 +1,1590 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Famille Thomelet — Organisation & Vie de famille</title>
+  <meta name="theme-color" content="#FAF8F5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Famille Thomelet" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%231C1917'/%3E%3Ctext x='90' y='112' font-size='84' text-anchor='middle'%3E%F0%9F%8F%A1%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231C1917'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle'%3E%F0%9F%8F%A1%3C/text%3E%3C/svg%3E" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            linen: '#FAF8F5',
+            sand: '#F2EDE4',
+            ink: '#1C1917',
+            muted: '#78716C',
+          },
+          boxShadow: {
+            soft: '0 4px 20px -2px rgba(28, 25, 23, 0.05)',
+            card: '0 1px 3px 0 rgba(28, 25, 23, 0.04), 0 1px 2px -1px rgba(28, 25, 23, 0.03)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF8F5;
+      color: #1C1917;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade { animation: fadeIn 0.2s ease-out forwards; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row antialiased selection:bg-amber-200/60">
+
+  <!-- SIDEBAR DESKTOP -->
+  <aside class="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 bg-white border-r border-stone-200/80 z-30">
+    <div class="p-6 flex items-center gap-3 border-b border-stone-100">
+      <div class="w-10 h-10 rounded-2xl bg-ink text-white flex items-center justify-center text-xl shadow-sm">
+        🏡
+      </div>
+      <div>
+        <h1 class="font-display font-bold text-base tracking-tight text-ink leading-tight">Famille Thomelet</h1>
+        <p class="text-xs text-muted">Espace familial partagé</p>
+      </div>
+    </div>
+
+    <nav class="flex-1 px-3 py-5 space-y-1" id="desktop-nav"></nav>
+
+    <div class="p-4 border-t border-stone-100 space-y-3">
+      <div class="flex items-center justify-between px-1">
+        <span class="text-xs font-semibold uppercase tracking-wider text-muted">La tribu</span>
+        <button onclick="openMembersModal()" class="text-xs font-medium text-amber-700 hover:text-amber-800">Gérer</button>
+      </div>
+      <div id="sidebar-members" class="flex flex-wrap gap-1.5"></div>
+    </div>
+  </aside>
+
+  <!-- CONTENU PRINCIPAL -->
+  <div class="flex-1 md:pl-64 flex flex-col min-h-screen pb-24 md:pb-10">
+
+    <!-- HEADER TOP -->
+    <header class="sticky top-0 z-20 bg-linen/90 backdrop-blur-md border-b border-stone-200/70 px-4 sm:px-8 py-3.5">
+      <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 md:hidden">
+          <div class="w-9 h-9 rounded-xl bg-ink text-white flex items-center justify-center text-lg">🏡</div>
+          <div>
+            <h1 class="font-display font-bold text-sm text-ink leading-none">Famille Thomelet</h1>
+            <p id="mobile-date-label" class="text-[11px] text-muted mt-0.5"></p>
+          </div>
+        </div>
+
+        <div class="hidden md:block">
+          <p id="desktop-date-label" class="text-sm font-medium text-muted capitalize"></p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="openMoodModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-stone-200/90 text-xs font-medium text-ink hover:bg-stone-50 transition shadow-card">
+            <span>😊</span>
+            <span class="hidden sm:inline">Humeur</span>
+          </button>
+
+          <button onclick="openSyncModal()" id="sync-status-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-stone-200/90 text-xs font-medium text-stone-700 hover:bg-stone-50 transition shadow-card" title="Synchronisation Supabase & Sauvegarde">
+            <span id="sync-dot" class="w-2 h-2 rounded-full bg-stone-400"></span>
+            <span id="sync-label">Local</span>
+          </button>
+
+          <button onclick="openMembersModal()" class="md:hidden inline-flex items-center justify-center w-8 h-8 rounded-full bg-white border border-stone-200/90 text-xs font-semibold text-ink shadow-card" title="Membres">
+            👥
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ZONE DE VUE DYNAMIQUE -->
+    <main id="app-view" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-8 py-6 animate-fade"></main>
+  </div>
+
+  <!-- NAVIGATION MOBILE BASSE -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-stone-200/90 z-30 px-2 py-1.5">
+    <div id="mobile-nav" class="grid grid-cols-5 gap-1"></div>
+  </nav>
+
+  <!-- CONTENEUR MODALES -->
+  <div id="modal-backdrop" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this) closeModal()">
+    <div id="modal-content" class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl border border-stone-200/80 max-h-[90vh] overflow-y-auto p-6 animate-fade"></div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'famille_thomelet_state_v1';
+    const SYNC_CONFIG_KEY = 'famille_thomelet_supabase_cfg_v1';
+
+    const MOOD_PRESETS = [
+      { id: 'energetic', emoji: '⚡', label: 'En forme' },
+      { id: 'happy', emoji: '☀️', label: 'De bonne humeur' },
+      { id: 'calm', emoji: '🌿', label: 'Serein / Posé' },
+      { id: 'focused', emoji: '🎯', label: 'Concentré' },
+      { id: 'tired', emoji: '😴', label: 'Fatigué' },
+      { id: 'busy', emoji: '🔥', label: 'Débordé' }
+    ];
+
+    const MEMBER_COLORS = [
+      { name: 'Bleu ardoise', bg: 'bg-sky-100', text: 'text-sky-800', border: 'border-sky-200', dot: '#0284C7' },
+      { name: 'Terre cuite', bg: 'bg-rose-100', text: 'text-rose-800', border: 'border-rose-200', dot: '#E11D48' },
+      { name: 'Miel doré', bg: 'bg-amber-100', text: 'text-amber-800', border: 'border-amber-200', dot: '#D97706' },
+      { name: 'Sauge', bg: 'bg-emerald-100', text: 'text-emerald-800', border: 'border-emerald-200', dot: '#059669' },
+      { name: 'Lavande', bg: 'bg-violet-100', text: 'text-violet-800', border: 'border-violet-200', dot: '#7C3AED' }
+    ];
+
+    const SHOPPING_CATEGORIES = [
+      'Fruits & Légumes',
+      'Frais & Crémerie',
+      'Épicerie',
+      'Boulangerie & Bébé',
+      'Maison & Animaux'
+    ];
+
+    const DAYS_OF_WEEK = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
+
+    function toISODate(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function addDays(baseDate, days) {
+      const copy = new Date(baseDate);
+      copy.setDate(copy.getDate() + days);
+      return copy;
+    }
+
+    function getMonday(date) {
+      const d = new Date(date);
+      const day = d.getDay();
+      const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+      d.setDate(diff);
+      d.setHours(0, 0, 0, 0);
+      return d;
+    }
+
+    function createDefaultState() {
+      const today = new Date();
+      const monday = getMonday(today);
+      const nowIso = new Date().toISOString();
+
+      return {
+        updatedAt: nowIso,
+        members: [
+          { id: 'aurelien', name: 'Aurélien', colorIdx: 0, mood: { emoji: '⚡', label: 'En forme', note: 'Prêt pour la semaine !', updatedAt: nowIso } },
+          { id: 'nadia', name: 'Nadia', colorIdx: 1, mood: { emoji: '☀️', label: 'De bonne humeur', note: '', updatedAt: nowIso } },
+          { id: 'lina', name: 'Lina', colorIdx: 2, mood: { emoji: '🌿', label: 'Serein / Posé', note: 'Bonne sieste ce matin', updatedAt: nowIso } },
+          { id: 'famille', name: 'Famille', colorIdx: 3, mood: { emoji: '🏡', label: 'Tous ensemble', note: '', updatedAt: nowIso } }
+        ],
+        events: [
+          { id: 'ev1', title: 'Rendez-vous pédiatre Lina', date: toISODate(monday), startTime: '09:30', endTime: '10:30', memberId: 'lina', location: 'Cabinet médical Albi' },
+          { id: 'ev2', title: 'Home-trainer Zwift duo', date: toISODate(addDays(monday, 1)), startTime: '18:30', endTime: '19:30', memberId: 'famille', location: 'Maison' },
+          { id: 'ev3', title: 'Courses de la semaine', date: toISODate(addDays(monday, 2)), startTime: '17:30', endTime: '18:30', memberId: 'aurelien', location: 'Drive / Marché' },
+          { id: 'ev4', title: 'Astreinte ORL Nadia', date: toISODate(addDays(monday, 3)), startTime: '18:00', endTime: '22:00', memberId: 'nadia', location: 'CH Albi' },
+          { id: 'ev5', title: 'Balade avec Sherlock', date: toISODate(addDays(monday, 5)), startTime: '10:00', endTime: '11:30', memberId: 'famille', location: 'Bords du Tarn' },
+          { id: 'ev6', title: 'Déjeuner en famille', date: toISODate(addDays(monday, 6)), startTime: '12:30', endTime: '14:30', memberId: 'famille', location: 'Maison' }
+        ],
+        tasks: [
+          { id: 't1', title: 'Préparer le sac de Lina pour demain', memberId: 'nadia', dueDate: toISODate(today), done: false },
+          { id: 't2', title: 'Commander les croquettes de Sherlock', memberId: 'aurelien', dueDate: toISODate(addDays(today, 1)), done: false },
+          { id: 't3', title: 'Vérifier les papiers mutuelle', memberId: 'aurelien', dueDate: toISODate(addDays(today, 2)), done: true },
+          { id: 't4', title: 'Arroser les plantes de la terrasse', memberId: 'famille', dueDate: toISODate(addDays(today, 3)), done: false }
+        ],
+        shopping: [
+          { id: 's1', name: 'Bananes & pommes', category: 'Fruits & Légumes', qty: '1 kg', checked: false },
+          { id: 's2', name: 'Courgettes & carottes', category: 'Fruits & Légumes', qty: '6', checked: false },
+          { id: 's3', name: 'Yaourts nature & fromage', category: 'Frais & Crémerie', qty: '', checked: true },
+          { id: 's4', name: 'Café en grains', category: 'Épicerie', qty: '1 paquet', checked: false },
+          { id: 's5', name: 'Couches taille 3 & lingettes', category: 'Boulangerie & Bébé', qty: '', checked: false }
+        ],
+        meals: {
+          Lundi: 'Gratin de courgettes & filet de poulet',
+          Mardi: 'Pâtes complètes pesto maison & parmesan',
+          Mercredi: 'Poêlée de légumes de saison & œufs brouillés',
+          Jeudi: 'Saumon au four, riz basmati & brocolis',
+          Vendredi: 'Croque-monsieur maison & salade verte',
+          Samedi: 'Pizza maison ou burger du samedi soir',
+          Dimanche: 'Poulet rôti du dimanche & pommes de terre'
+        },
+        notes: [
+          { id: 'n1', title: 'Numéros utiles', content: 'Pédiatre : 05 63 XX XX XX\nVétérinaire Sherlock : 05 63 XX XX XX', updatedAt: nowIso },
+          { id: 'n2', title: 'Idées week-end', content: 'Sortie en Ariège ou balade autour d’Albi avec poussette et chien.', updatedAt: nowIso }
+        ]
+      };
+    }
+
+    let state = loadLocalState();
+    let syncConfig = loadSyncConfig();
+    let activeTab = 'dashboard';
+    let planningMode = 'week';
+    let planningRefDate = new Date();
+    let planningMemberFilter = 'all';
+    let taskFilterStatus = 'all';
+    let taskFilterMember = 'all';
+    let syncStatus = 'local';
+    let syncLastError = '';
+    let isRemoteFetching = false;
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        return migrateState(JSON.parse(raw));
+      } catch (e) {
+        return createDefaultState();
+      }
+    }
+
+    function migrateState(data) {
+      const def = createDefaultState();
+      return {
+        ...def,
+        ...data,
+        members: Array.isArray(data.members) && data.members.length ? data.members.map((m, idx) => ({
+          ...m,
+          colorIdx: typeof m.colorIdx === 'number' ? m.colorIdx : idx % MEMBER_COLORS.length,
+          mood: m.mood || { emoji: '☀️', label: 'De bonne humeur', note: '', updatedAt: new Date().toISOString() }
+        })) : def.members,
+        events: Array.isArray(data.events) ? data.events : def.events,
+        tasks: Array.isArray(data.tasks) ? data.tasks : def.tasks,
+        shopping: Array.isArray(data.shopping) ? data.shopping : def.shopping,
+        meals: { ...def.meals, ...(data.meals || {}) },
+        notes: Array.isArray(data.notes) ? data.notes : def.notes
+      };
+    }
+
+    function loadSyncConfig() {
+      try {
+        const raw = localStorage.getItem(SYNC_CONFIG_KEY);
+        return raw ? JSON.parse(raw) : { url: '', anonKey: '', familyId: 'foyer_thomelet' };
+      } catch (e) {
+        return { url: '', anonKey: '', familyId: 'foyer_thomelet' };
+      }
+    }
+
+    function saveState(pushRemote = true) {
+      state.updatedAt = new Date().toISOString();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+      if (pushRemote && isSupabaseConfigured()) {
+        pushStateToSupabase();
+      }
+    }
+
+    function isSupabaseConfigured() {
+      return Boolean(syncConfig && syncConfig.url && syncConfig.anonKey && syncConfig.familyId);
+    }
+
+    function updateSyncBadge(status, err = '') {
+      syncStatus = status;
+      syncLastError = err;
+      const dot = document.getElementById('sync-dot');
+      const label = document.getElementById('sync-label');
+      if (!dot || !label) return;
+
+      dot.className = 'w-2 h-2 rounded-full';
+      if (!isSupabaseConfigured()) {
+        dot.classList.add('bg-stone-400');
+        label.textContent = 'Local';
+      } else if (status === 'syncing') {
+        dot.classList.add('bg-amber-500', 'animate-pulse');
+        label.textContent = 'Synchro...';
+      } else if (status === 'synced') {
+        dot.classList.add('bg-emerald-500');
+        label.textContent = 'Synchronisé';
+      } else if (status === 'error') {
+        dot.classList.add('bg-rose-500');
+        label.textContent = 'Erreur synchro';
+      } else {
+        dot.classList.add('bg-sky-500');
+        label.textContent = 'Prêt';
+      }
+    }
+
+    async function pullStateFromSupabase(forceOverwrite = false) {
+      if (!isSupabaseConfigured() || isRemoteFetching) return;
+      isRemoteFetching = true;
+      updateSyncBadge('syncing');
+
+      try {
+        const baseUrl = syncConfig.url.replace(/\/+$/, '');
+        const endpoint = `${baseUrl}/rest/v1/famille_state?id=eq.${encodeURIComponent(syncConfig.familyId)}&select=id,payload,updated_at`;
+        const res = await fetch(endpoint, {
+          headers: {
+            apikey: syncConfig.anonKey,
+            Authorization: `Bearer ${syncConfig.anonKey}`,
+            Accept: 'application/json'
+          }
+        });
+
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        const rows = await res.json();
+        if (Array.isArray(rows) && rows.length > 0 && rows[0].payload) {
+          const remotePayload = migrateState(rows[0].payload);
+          const remoteTime = new Date(remotePayload.updatedAt || rows[0].updated_at || 0).getTime();
+          const localTime = new Date(state.updatedAt || 0).getTime();
+
+          if (forceOverwrite || remoteTime > localTime) {
+            state = remotePayload;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            renderAll();
+          } else if (localTime > remoteTime) {
+            await pushStateToSupabase();
+          }
+        } else {
+          await pushStateToSupabase();
+        }
+        updateSyncBadge('synced');
+      } catch (err) {
+        updateSyncBadge('error', err.message || 'Connexion impossible');
+      } finally {
+        isRemoteFetching = false;
+      }
+    }
+
+    async function pushStateToSupabase() {
+      if (!isSupabaseConfigured()) return;
+      updateSyncBadge('syncing');
+
+      try {
+        const baseUrl = syncConfig.url.replace(/\/+$/, '');
+        const endpoint = `${baseUrl}/rest/v1/famille_state?on_conflict=id`;
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            apikey: syncConfig.anonKey,
+            Authorization: `Bearer ${syncConfig.anonKey}`,
+            'Content-Type': 'application/json',
+            Prefer: 'resolution=merge-duplicates,return=minimal'
+          },
+          body: JSON.stringify({
+            id: syncConfig.familyId,
+            payload: state,
+            updated_at: state.updatedAt
+          })
+        });
+
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        updateSyncBadge('synced');
+      } catch (err) {
+        updateSyncBadge('error', err.message || 'Échec envoi');
+      }
+    }
+
+    function getMember(memberId) {
+      return state.members.find(m => m.id === memberId) || state.members[0] || { id: 'famille', name: 'Famille', colorIdx: 3 };
+    }
+
+    function getMemberStyle(memberId) {
+      const m = getMember(memberId);
+      return MEMBER_COLORS[m.colorIdx % MEMBER_COLORS.length] || MEMBER_COLORS[0];
+    }
+
+    function formatDateFr(isoDate, options = { weekday: 'short', day: 'numeric', month: 'short' }) {
+      if (!isoDate) return '';
+      const [y, m, d] = isoDate.split('-').map(Number);
+      return new Date(y, m - 1, d).toLocaleDateString('fr-FR', options);
+    }
+
+    function formatRelativeTime(iso) {
+      if (!iso) return '';
+      const diffMin = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
+      if (diffMin < 1) return "À l'instant";
+      if (diffMin < 60) return `Il y a ${diffMin} min`;
+      const diffH = Math.floor(diffMin / 60);
+      if (diffH < 24) return `Il y a ${diffH} h`;
+      return new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    const NAV_ITEMS = [
+      { id: 'dashboard', label: 'Accueil', icon: '🏠' },
+      { id: 'planning', label: 'Planning', icon: '📅' },
+      { id: 'tasks', label: 'Tâches', icon: '✅' },
+      { id: 'shopping', label: 'Courses', icon: '🛒' },
+      { id: 'notes', label: 'Menus & Mémos', icon: '🍲' }
+    ];
+
+    function setTab(tabId) {
+      activeTab = tabId;
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderNavigation() {
+      const todayLabel = new Date().toLocaleDateString('fr-FR', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      });
+      const desktopDate = document.getElementById('desktop-date-label');
+      const mobileDate = document.getElementById('mobile-date-label');
+      if (desktopDate) desktopDate.textContent = todayLabel;
+      if (mobileDate) mobileDate.textContent = todayLabel;
+
+      const desktopNav = document.getElementById('desktop-nav');
+      if (desktopNav) {
+        desktopNav.innerHTML = NAV_ITEMS.map(item => {
+          const isActive = activeTab === item.id;
+          return `
+            <button onclick="setTab('${item.id}')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition ${
+              isActive ? 'bg-ink text-white shadow-xs' : 'text-stone-600 hover:bg-stone-100/80 hover:text-ink'
+            }">
+              <span class="text-base">${item.icon}</span>
+              <span>${item.label}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      const mobileNav = document.getElementById('mobile-nav');
+      if (mobileNav) {
+        mobileNav.innerHTML = NAV_ITEMS.map(item => {
+          const isActive = activeTab === item.id;
+          return `
+            <button onclick="setTab('${item.id}')" class="flex flex-col items-center justify-center py-1.5 rounded-xl transition ${
+              isActive ? 'text-ink font-semibold bg-sand/80' : 'text-stone-500'
+            }">
+              <span class="text-lg leading-none">${item.icon}</span>
+              <span class="text-[10px] mt-1 truncate max-w-full px-1">${item.label}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      const sidebarMembers = document.getElementById('sidebar-members');
+      if (sidebarMembers) {
+        sidebarMembers.innerHTML = state.members.map(m => {
+          const st = getMemberStyle(m.id);
+          return `
+            <button onclick="openMoodModal('${m.id}')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${st.bg} ${st.text} hover:opacity-90 transition" title="Modifier l'humeur de ${escapeHtml(m.name)}">
+              <span>${m.mood?.emoji || '☀️'}</span>
+              <span>${escapeHtml(m.name)}</span>
+            </button>
+          `;
+        }).join('');
+      }
+    }
+
+    function renderDashboard() {
+      const todayStr = toISODate(new Date());
+      const todayEvents = state.events
+        .filter(e => e.date === todayStr)
+        .sort((a, b) => (a.startTime || '').localeCompare(b.startTime || ''));
+
+      const upcomingEvents = state.events
+        .filter(e => e.date >= todayStr)
+        .sort((a, b) => `${a.date}${a.startTime}`.localeCompare(`${b.date}${b.startTime}`))
+        .slice(0, 4);
+
+      const openTasks = state.tasks.filter(t => !t.done).slice(0, 5);
+      const uncheckedItems = state.shopping.filter(s => !s.checked);
+      const todayDayName = DAYS_OF_WEEK[(new Date().getDay() + 6) % 7];
+      const todayMeal = state.meals[todayDayName] || 'Rien de prévu pour le moment';
+
+      return `
+        <div class="space-y-6">
+          <div class="bg-white rounded-3xl p-6 sm:p-7 border border-stone-200/80 shadow-soft flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="font-display font-bold text-2xl sm:text-3xl text-ink tracking-tight">Bonjour la famille Thomelet 👋</h2>
+              <p class="text-sm text-muted mt-1">
+                ${todayEvents.length > 0 ? `${todayEvents.length} événement(s) prévu(s) aujourd'hui` : "Aucun rendez-vous aujourd'hui"} ·
+                ${openTasks.length} tâche(s) en cours · ${uncheckedItems.length} article(s) sur la liste de courses
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="openEventModal()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-ink text-white text-xs sm:text-sm font-medium hover:bg-stone-800 transition shadow-xs">
+                <span>+ Événement</span>
+              </button>
+              <button onclick="openTaskModal()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-sand text-ink text-xs sm:text-sm font-medium hover:bg-stone-200/80 transition">
+                <span>+ Tâche</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- HUMEUR DU JOUR -->
+          <section class="bg-white rounded-3xl p-5 sm:p-6 border border-stone-200/80 shadow-soft">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="font-display font-bold text-base sm:text-lg text-ink">Humeur du jour de la tribu</h3>
+                <p class="text-xs text-muted">Clique sur un membre pour mettre à jour son humeur ou laisser un petit mot</p>
+              </div>
+              <button onclick="openMoodModal()" class="text-xs font-semibold text-amber-700 hover:text-amber-800 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100/80 transition">
+                Changer mon humeur
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              ${state.members.map(m => {
+                const st = getMemberStyle(m.id);
+                const mood = m.mood || { emoji: '☀️', label: 'De bonne humeur', note: '', updatedAt: '' };
+                return `
+                  <button onclick="openMoodModal('${m.id}')" class="text-left p-4 rounded-2xl border border-stone-200/80 bg-linen/60 hover:bg-white hover:shadow-card transition flex flex-col justify-between gap-2.5 group">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold ${st.bg} ${st.text}">
+                        <span class="w-1.5 h-1.5 rounded-full" style="background:${st.dot}"></span>
+                        ${escapeHtml(m.name)}
+                      </span>
+                      <span class="text-2xl group-hover:scale-110 transition-transform">${mood.emoji}</span>
+                    </div>
+                    <div>
+                      <p class="text-sm font-semibold text-ink">${escapeHtml(mood.label)}</p>
+                      ${mood.note ? `<p class="text-xs text-stone-600 mt-0.5 line-clamp-2">« ${escapeHtml(mood.note)} »</p>` : `<p class="text-[11px] text-muted mt-0.5">Aucun petit mot</p>`}
+                    </div>
+                    <p class="text-[10px] text-muted">${mood.updatedAt ? formatRelativeTime(mood.updatedAt) : ''}</p>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </section>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="bg-white rounded-3xl p-5 sm:p-6 border border-stone-200/80 shadow-soft">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="font-display font-bold text-base text-ink flex items-center gap-2">
+                  <span>📅</span> Prochains rendez-vous
+                </h3>
+                <button onclick="setTab('planning')" class="text-xs font-medium text-amber-700 hover:underline">Voir tout</button>
+              </div>
+              <div class="space-y-2.5">
+                ${upcomingEvents.length === 0 ? `<p class="text-sm text-muted py-6 text-center">Aucun événement à venir.</p>` : upcomingEvents.map(ev => {
+                  const member = getMember(ev.memberId);
+                  const st = getMemberStyle(ev.memberId);
+                  return `
+                    <div onclick="openEventModal('${ev.id}')" class="p-3 rounded-2xl border ${st.border} ${st.bg}/45 hover:opacity-90 cursor-pointer transition">
+                      <div class="flex items-center justify-between gap-2 text-xs font-medium ${st.text}">
+                        <span>${ev.date === todayStr ? "Aujourd'hui" : formatDateFr(ev.date)} · ${ev.startTime || ''}</span>
+                        <span class="px-2 py-0.5 rounded-full bg-white/80 text-[11px]">${escapeHtml(member.name)}</span>
+                      </div>
+                      <p class="text-sm font-semibold text-ink mt-1">${escapeHtml(ev.title)}</p>
+                      ${ev.location ? `<p class="text-xs text-muted mt-0.5">📍 ${escapeHtml(ev.location)}</p>` : ''}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="bg-white rounded-3xl p-5 sm:p-6 border border-stone-200/80 shadow-soft">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="font-display font-bold text-base text-ink flex items-center gap-2">
+                  <span>✅</span> À faire en famille
+                </h3>
+                <button onclick="setTab('tasks')" class="text-xs font-medium text-amber-700 hover:underline">Gérer</button>
+              </div>
+              <div class="space-y-2">
+                ${openTasks.length === 0 ? `<p class="text-sm text-muted py-6 text-center">Toutes les tâches sont terminées 🎉</p>` : openTasks.map(task => {
+                  const member = getMember(task.memberId);
+                  const st = getMemberStyle(task.memberId);
+                  return `
+                    <div class="flex items-start gap-3 p-2.5 rounded-2xl hover:bg-linen transition">
+                      <input type="checkbox" ${task.done ? 'checked' : ''} onchange="toggleTask('${task.id}')" class="mt-1 w-4 h-4 rounded border-stone-300 text-ink focus:ring-ink cursor-pointer" />
+                      <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium text-ink leading-snug">${escapeHtml(task.title)}</p>
+                        <div class="flex items-center gap-2 mt-1">
+                          <span class="text-[11px] px-2 py-0.5 rounded-full ${st.bg} ${st.text} font-medium">${escapeHtml(member.name)}</span>
+                          ${task.dueDate ? `<span class="text-[11px] text-muted">${formatDateFr(task.dueDate)}</span>` : ''}
+                        </div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="space-y-6">
+              <div class="bg-white rounded-3xl p-5 sm:p-6 border border-stone-200/80 shadow-soft">
+                <div class="flex items-center justify-between mb-2">
+                  <h3 class="font-display font-bold text-base text-ink flex items-center gap-2">
+                    <span>🍽️</span> Menu du ${todayDayName.toLowerCase()}
+                  </h3>
+                  <button onclick="setTab('notes')" class="text-xs font-medium text-amber-700 hover:underline">Semaine</button>
+                </div>
+                <p class="text-sm text-stone-700 bg-linen rounded-2xl p-3.5 border border-stone-200/60">${escapeHtml(todayMeal)}</p>
+              </div>
+
+              <div class="bg-white rounded-3xl p-5 sm:p-6 border border-stone-200/80 shadow-soft">
+                <div class="flex items-center justify-between mb-3">
+                  <h3 class="font-display font-bold text-base text-ink flex items-center gap-2">
+                    <span>🛒</span> Courses (${uncheckedItems.length})
+                  </h3>
+                  <button onclick="setTab('shopping')" class="text-xs font-medium text-amber-700 hover:underline">Ouvrir</button>
+                </div>
+                <form onsubmit="quickAddShopping(event)" class="flex gap-2 mb-3">
+                  <input type="text" id="quick-shop-input" placeholder="Ajouter un article..." class="flex-1 text-sm px-3 py-2 rounded-xl border border-stone-200 bg-linen/60 focus:bg-white focus:outline-none focus:border-ink" />
+                  <button type="submit" class="px-3.5 py-2 rounded-xl bg-ink text-white text-xs font-semibold hover:bg-stone-800">+</button>
+                </form>
+                <div class="space-y-1.5 max-h-40 overflow-y-auto">
+                  ${uncheckedItems.slice(0, 5).map(item => `
+                    <label class="flex items-center gap-2.5 text-sm text-stone-700 py-1 px-2 rounded-lg hover:bg-linen cursor-pointer">
+                      <input type="checkbox" onchange="toggleShoppingItem('${item.id}')" class="w-4 h-4 rounded border-stone-300 text-ink" />
+                      <span class="truncate flex-1">${escapeHtml(item.name)}</span>
+                      ${item.qty ? `<span class="text-xs text-muted">${escapeHtml(item.qty)}</span>` : ''}
+                    </label>
+                  `).join('') || `<p class="text-xs text-muted text-center py-2">Liste de courses vide</p>`}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function shiftPlanning(delta) {
+      const d = new Date(planningRefDate);
+      if (planningMode === 'week') d.setDate(d.getDate() + delta * 7);
+      else d.setMonth(d.getMonth() + delta);
+      planningRefDate = d;
+      renderAll();
+    }
+
+    function resetPlanningToday() {
+      planningRefDate = new Date();
+      renderAll();
+    }
+
+    function renderPlanning() {
+      const todayStr = toISODate(new Date());
+      const filteredEvents = state.events.filter(ev =>
+        planningMemberFilter === 'all' || ev.memberId === planningMemberFilter
+      );
+
+      let periodLabel = '';
+      if (planningMode === 'week') {
+        const mon = getMonday(planningRefDate);
+        const sun = addDays(mon, 6);
+        periodLabel = `Semaine du ${mon.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })} au ${sun.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })}`;
+      } else {
+        periodLabel = planningRefDate.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+        periodLabel = periodLabel.charAt(0).toUpperCase() + periodLabel.slice(1);
+      }
+
+      return `
+        <div class="space-y-5">
+          <div class="bg-white rounded-3xl p-5 sm:p-6 border border-stone-200/80 shadow-soft space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 class="font-display font-bold text-xl sm:text-2xl text-ink">Planning familial</h2>
+                <p class="text-sm text-muted mt-0.5">${periodLabel}</p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="inline-flex rounded-xl bg-linen p-1 border border-stone-200/80">
+                  <button onclick="shiftPlanning(-1)" class="px-2.5 py-1 text-xs font-semibold rounded-lg hover:bg-white transition">◀</button>
+                  <button onclick="resetPlanningToday()" class="px-3 py-1 text-xs font-semibold rounded-lg hover:bg-white transition">Aujourd'hui</button>
+                  <button onclick="shiftPlanning(1)" class="px-2.5 py-1 text-xs font-semibold rounded-lg hover:bg-white transition">▶</button>
+                </div>
+
+                <div class="inline-flex rounded-xl bg-linen p-1 border border-stone-200/80">
+                  <button onclick="planningMode='week'; renderAll()" class="px-3 py-1 text-xs font-semibold rounded-lg transition ${planningMode === 'week' ? 'bg-white text-ink shadow-xs' : 'text-muted'}">Semaine</button>
+                  <button onclick="planningMode='month'; renderAll()" class="px-3 py-1 text-xs font-semibold rounded-lg transition ${planningMode === 'month' ? 'bg-white text-ink shadow-xs' : 'text-muted'}">Mois</button>
+                </div>
+
+                <button onclick="openEventModal()" class="px-4 py-2 rounded-xl bg-ink text-white text-xs font-semibold hover:bg-stone-800 transition">+ Événement</button>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1">
+              <button onclick="planningMemberFilter='all'; renderAll()" class="px-3 py-1 rounded-full text-xs font-medium transition whitespace-nowrap ${planningMemberFilter === 'all' ? 'bg-ink text-white' : 'bg-linen text-stone-600 hover:bg-stone-200/70'}">Tous</button>
+              ${state.members.map(m => {
+                const st = getMemberStyle(m.id);
+                const active = planningMemberFilter === m.id;
+                return `
+                  <button onclick="planningMemberFilter='${m.id}'; renderAll()" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium transition whitespace-nowrap ${active ? `${st.bg} ${st.text} ring-1 ring-inset ring-stone-900/15 font-semibold` : 'bg-linen text-stone-600 hover:bg-stone-200/70'}">
+                    <span class="w-2 h-2 rounded-full" style="background:${st.dot}"></span>
+                    ${escapeHtml(m.name)}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          ${planningMode === 'week' ? renderWeekGrid(todayStr, filteredEvents) : renderMonthGrid(todayStr, filteredEvents)}
+        </div>
+      `;
+    }
+
+    function renderWeekGrid(todayStr, events) {
+      const monday = getMonday(planningRefDate);
+      const days = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
+
+      return `
+        <div class="overflow-x-auto pb-2">
+          <div class="grid grid-cols-7 gap-3 min-w-[840px]">
+            ${days.map((dayDate, idx) => {
+              const iso = toISODate(dayDate);
+              const isToday = iso === todayStr;
+              const dayEvents = events
+                .filter(ev => ev.date === iso)
+                .sort((a, b) => (a.startTime || '').localeCompare(b.startTime || ''));
+
+              return `
+                <div class="bg-white rounded-2xl border ${isToday ? 'border-amber-400 ring-2 ring-amber-200/60' : 'border-stone-200/80'} p-3 flex flex-col min-h-[340px] shadow-card">
+                  <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-stone-100">
+                    <div>
+                      <p class="text-[11px] font-semibold uppercase tracking-wider text-muted">${DAYS_OF_WEEK[idx]}</p>
+                      <p class="font-display font-bold text-base ${isToday ? 'text-amber-700' : 'text-ink'}">${dayDate.getDate()} ${dayDate.toLocaleDateString('fr-FR', { month: 'short' })}</p>
+                    </div>
+                    ${isToday ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Auj.</span>` : ''}
+                  </div>
+
+                  <div class="space-y-2 flex-1">
+                    ${dayEvents.map(ev => {
+                      const member = getMember(ev.memberId);
+                      const st = getMemberStyle(ev.memberId);
+                      return `
+                        <div onclick="openEventModal('${ev.id}')" class="p-2.5 rounded-xl border ${st.border} ${st.bg}/60 hover:opacity-90 cursor-pointer transition">
+                          <div class="flex items-center justify-between gap-1 text-[11px] font-semibold ${st.text}">
+                            <span>${ev.startTime || ''}${ev.endTime ? ` - ${ev.endTime}` : ''}</span>
+                            <span class="truncate">${escapeHtml(member.name)}</span>
+                          </div>
+                          <p class="text-xs font-bold text-ink mt-1 leading-snug">${escapeHtml(ev.title)}</p>
+                          ${ev.location ? `<p class="text-[11px] text-muted truncate mt-0.5">📍 ${escapeHtml(ev.location)}</p>` : ''}
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+
+                  <button onclick="openEventModal(null, '${iso}')" class="mt-3 w-full py-1.5 rounded-xl border border-dashed border-stone-200 text-xs font-medium text-muted hover:text-ink hover:border-stone-300 transition">
+                    + Ajouter
+                  </button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMonthGrid(todayStr, events) {
+      const year = planningRefDate.getFullYear();
+      const month = planningRefDate.getMonth();
+      const firstDay = new Date(year, month, 1);
+      const startGrid = getMonday(firstDay);
+      const cells = Array.from({ length: 42 }, (_, i) => addDays(startGrid, i));
+
+      return `
+        <div class="bg-white rounded-3xl border border-stone-200/80 p-3 sm:p-5 shadow-soft overflow-x-auto">
+          <div class="min-w-[640px]">
+            <div class="grid grid-cols-7 gap-2 mb-2 text-center">
+              ${DAYS_OF_WEEK.map(d => `<div class="text-xs font-semibold text-muted py-1">${d.slice(0, 3)}</div>`).join('')}
+            </div>
+            <div class="grid grid-cols-7 gap-1.5 sm:gap-2">
+              ${cells.map(cellDate => {
+                const iso = toISODate(cellDate);
+                const inMonth = cellDate.getMonth() === month;
+                const isToday = iso === todayStr;
+                const dayEvents = events.filter(ev => ev.date === iso);
+
+                return `
+                  <div onclick="openEventModal(null, '${iso}')" class="min-h-[88px] sm:min-h-[104px] p-1.5 sm:p-2 rounded-2xl border cursor-pointer transition ${
+                    isToday ? 'border-amber-400 bg-amber-50/40' : inMonth ? 'border-stone-200/70 bg-white hover:bg-linen/70' : 'border-stone-100 bg-stone-50/60 opacity-55'
+                  }">
+                    <div class="flex items-center justify-between mb-1">
+                      <span class="text-xs font-bold ${isToday ? 'text-amber-700' : 'text-ink'}">${cellDate.getDate()}</span>
+                      ${isToday ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-200/80 text-amber-900">Auj.</span>` : ''}
+                    </div>
+                    <div class="space-y-1">
+                      ${dayEvents.slice(0, 3).map(ev => {
+                        const st = getMemberStyle(ev.memberId);
+                        return `
+                          <div onclick="event.stopPropagation(); openEventModal('${ev.id}')" class="text-[10px] font-medium px-1.5 py-0.5 rounded-md truncate ${st.bg} ${st.text}">
+                            ${ev.startTime ? `${ev.startTime} ` : ''}${escapeHtml(ev.title)}
+                          </div>
+                        `;
+                      }).join('')}
+                      ${dayEvents.length > 3 ? `<div class="text-[10px] text-muted px-1">+${dayEvents.length - 3} autre(s)</div>` : ''}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTasks() {
+      const total = state.tasks.length;
+      const doneCount = state.tasks.filter(t => t.done).length;
+      const pct = total ? Math.round((doneCount / total) * 100) : 0;
+
+      const filtered = state.tasks.filter(t => {
+        if (taskFilterStatus === 'todo' && t.done) return false;
+        if (taskFilterStatus === 'done' && !t.done) return false;
+        if (taskFilterMember !== 'all' && t.memberId !== taskFilterMember) return false;
+        return true;
+      });
+
+      return `
+        <div class="space-y-5">
+          <div class="bg-white rounded-3xl p-5 sm:p-6 border border-stone-200/80 shadow-soft space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 class="font-display font-bold text-xl sm:text-2xl text-ink">Tâches familiales</h2>
+                <p class="text-sm text-muted mt-0.5">${doneCount} terminée(s) sur ${total} (${pct}%)</p>
+              </div>
+              <div class="flex items-center gap-2">
+                ${doneCount > 0 ? `<button onclick="clearDoneTasks()" class="px-3 py-2 rounded-xl bg-linen text-stone-600 text-xs font-medium hover:bg-stone-200/70 transition">Nettoyer faites</button>` : ''}
+                <button onclick="openTaskModal()" class="px-4 py-2 rounded-xl bg-ink text-white text-xs font-semibold hover:bg-stone-800 transition">+ Nouvelle tâche</button>
+              </div>
+            </div>
+
+            <div class="w-full h-2.5 bg-sand rounded-full overflow-hidden">
+              <div class="h-full bg-ink transition-all duration-300" style="width:${pct}%"></div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <div class="inline-flex rounded-xl bg-linen p-1 border border-stone-200/80">
+                <button onclick="taskFilterStatus='all'; renderAll()" class="px-3 py-1 text-xs font-semibold rounded-lg ${taskFilterStatus === 'all' ? 'bg-white text-ink shadow-xs' : 'text-muted'}">Toutes</button>
+                <button onclick="taskFilterStatus='todo'; renderAll()" class="px-3 py-1 text-xs font-semibold rounded-lg ${taskFilterStatus === 'todo' ? 'bg-white text-ink shadow-xs' : 'text-muted'}">À faire</button>
+                <button onclick="taskFilterStatus='done'; renderAll()" class="px-3 py-1 text-xs font-semibold rounded-lg ${taskFilterStatus === 'done' ? 'bg-white text-ink shadow-xs' : 'text-muted'}">Terminées</button>
+              </div>
+
+              <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                <button onclick="taskFilterMember='all'; renderAll()" class="px-2.5 py-1 rounded-full text-xs font-medium ${taskFilterMember === 'all' ? 'bg-ink text-white' : 'bg-linen text-stone-600'}">Tous</button>
+                ${state.members.map(m => {
+                  const st = getMemberStyle(m.id);
+                  return `<button onclick="taskFilterMember='${m.id}'; renderAll()" class="px-2.5 py-1 rounded-full text-xs font-medium ${taskFilterMember === m.id ? `${st.bg} ${st.text} font-semibold` : 'bg-linen text-stone-600'}">${escapeHtml(m.name)}</button>`;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl border border-stone-200/80 shadow-soft divide-y divide-stone-100">
+            ${filtered.length === 0 ? `
+              <p class="text-sm text-muted text-center py-10">Aucune tâche correspondant à ce filtre.</p>
+            ` : filtered.map(task => {
+              const member = getMember(task.memberId);
+              const st = getMemberStyle(task.memberId);
+              return `
+                <div class="p-4 flex items-center justify-between gap-3 hover:bg-linen/50 transition">
+                  <div class="flex items-start gap-3 flex-1 min-w-0">
+                    <input type="checkbox" ${task.done ? 'checked' : ''} onchange="toggleTask('${task.id}')" class="mt-1 w-4 h-4 rounded border-stone-300 text-ink cursor-pointer" />
+                    <div class="min-w-0 flex-1">
+                      <p class="text-sm font-medium ${task.done ? 'line-through text-muted' : 'text-ink'}">${escapeHtml(task.title)}</p>
+                      <div class="flex flex-wrap items-center gap-2 mt-1">
+                        <span class="text-[11px] px-2 py-0.5 rounded-full ${st.bg} ${st.text} font-medium">${escapeHtml(member.name)}</span>
+                        ${task.dueDate ? `<span class="text-xs text-muted">📅 ${formatDateFr(task.dueDate)}</span>` : ''}
+                      </div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1">
+                    <button onclick="openTaskModal('${task.id}')" class="p-2 rounded-lg text-stone-500 hover:bg-stone-100 hover:text-ink text-xs">✏️</button>
+                    <button onclick="deleteTask('${task.id}')" class="p-2 rounded-lg text-stone-400 hover:bg-rose-50 hover:text-rose-600 text-xs">🗑️</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderShopping() {
+      const remaining = state.shopping.filter(s => !s.checked).length;
+
+      return `
+        <div class="space-y-5">
+          <div class="bg-white rounded-3xl p-5 sm:p-6 border border-stone-200/80 shadow-soft space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 class="font-display font-bold text-xl sm:text-2xl text-ink">Liste de courses</h2>
+                <p class="text-sm text-muted mt-0.5">${remaining} article(s) restant(s)</p>
+              </div>
+              ${state.shopping.some(s => s.checked) ? `
+                <button onclick="clearCheckedShopping()" class="px-3.5 py-2 rounded-xl bg-linen text-stone-700 text-xs font-semibold hover:bg-stone-200/70 transition">
+                  Retirer les articles cochés
+                </button>
+              ` : ''}
+            </div>
+
+            <form onsubmit="addShoppingItem(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+              <input type="text" id="shop-name" required placeholder="Article (ex. Tomates cerises, Lait...)" class="sm:col-span-5 text-sm px-3.5 py-2.5 rounded-xl border border-stone-200 bg-linen/60 focus:bg-white focus:outline-none focus:border-ink" />
+              <input type="text" id="shop-qty" placeholder="Quantité" class="sm:col-span-3 text-sm px-3.5 py-2.5 rounded-xl border border-stone-200 bg-linen/60 focus:bg-white focus:outline-none focus:border-ink" />
+              <select id="shop-cat" class="sm:col-span-2 text-sm px-3 py-2.5 rounded-xl border border-stone-200 bg-linen/60 focus:bg-white focus:outline-none focus:border-ink">
+                ${SHOPPING_CATEGORIES.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('')}
+              </select>
+              <button type="submit" class="sm:col-span-2 px-4 py-2.5 rounded-xl bg-ink text-white text-sm font-semibold hover:bg-stone-800 transition">Ajouter</button>
+            </form>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            ${SHOPPING_CATEGORIES.map(cat => {
+              const items = state.shopping.filter(s => s.category === cat);
+              if (!items.length) return '';
+              return `
+                <div class="bg-white rounded-3xl p-5 border border-stone-200/80 shadow-soft">
+                  <h3 class="font-display font-bold text-sm uppercase tracking-wider text-muted mb-3">${escapeHtml(cat)}</h3>
+                  <div class="space-y-1.5">
+                    ${items.map(item => `
+                      <div class="flex items-center justify-between gap-2 py-1.5 px-2 rounded-xl hover:bg-linen transition">
+                        <label class="flex items-center gap-2.5 flex-1 min-w-0 cursor-pointer">
+                          <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="toggleShoppingItem('${item.id}')" class="w-4 h-4 rounded border-stone-300 text-ink" />
+                          <span class="text-sm ${item.checked ? 'line-through text-muted' : 'text-ink font-medium'} truncate">${escapeHtml(item.name)}</span>
+                          ${item.qty ? `<span class="text-xs text-muted shrink-0">(${escapeHtml(item.qty)})</span>` : ''}
+                        </label>
+                        <button onclick="deleteShoppingItem('${item.id}')" class="text-stone-400 hover:text-rose-600 text-xs px-1.5">✕</button>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderNotes() {
+      return `
+        <div class="space-y-6">
+          <div class="bg-white rounded-3xl p-5 sm:p-6 border border-stone-200/80 shadow-soft">
+            <div class="mb-4">
+              <h2 class="font-display font-bold text-xl sm:text-2xl text-ink">Menus de la semaine</h2>
+              <p class="text-sm text-muted mt-0.5">Modifie directement un repas, il s'enregistre automatiquement</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              ${DAYS_OF_WEEK.map(day => `
+                <div class="p-3.5 rounded-2xl bg-linen/70 border border-stone-200/70">
+                  <label class="block text-xs font-bold uppercase tracking-wider text-muted mb-1.5">${day}</label>
+                  <input type="text" value="${escapeHtml(state.meals[day] || '')}" onchange="updateMeal('${day}', this.value)" placeholder="Repas prévu..." class="w-full text-sm bg-white px-3 py-2 rounded-xl border border-stone-200 focus:outline-none focus:border-ink" />
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl p-5 sm:p-6 border border-stone-200/80 shadow-soft space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="font-display font-bold text-lg text-ink">Mémos & Infos pratiques</h3>
+                <p class="text-xs text-muted">Numéros, codes, idées sorties ou consignes</p>
+              </div>
+              <button onclick="openNoteModal()" class="px-4 py-2 rounded-xl bg-ink text-white text-xs font-semibold hover:bg-stone-800 transition">+ Nouveau mémo</button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${state.notes.map(note => `
+                <div class="p-4 rounded-2xl border border-stone-200/80 bg-linen/50 flex flex-col justify-between gap-3">
+                  <div>
+                    <div class="flex items-start justify-between gap-2">
+                      <h4 class="font-bold text-sm text-ink">${escapeHtml(note.title)}</h4>
+                      <div class="flex items-center gap-1">
+                        <button onclick="openNoteModal('${note.id}')" class="text-xs text-stone-500 hover:text-ink px-1.5 py-0.5 rounded">✏️</button>
+                        <button onclick="deleteNote('${note.id}')" class="text-xs text-stone-400 hover:text-rose-600 px-1.5 py-0.5 rounded">🗑️</button>
+                      </div>
+                    </div>
+                    <p class="text-sm text-stone-700 mt-1.5 whitespace-pre-line">${escapeHtml(note.content)}</p>
+                  </div>
+                  <p class="text-[11px] text-muted">${note.updatedAt ? formatRelativeTime(note.updatedAt) : ''}</p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAll() {
+      renderNavigation();
+      updateSyncBadge(syncStatus, syncLastError);
+      const view = document.getElementById('app-view');
+      if (!view) return;
+
+      if (activeTab === 'dashboard') view.innerHTML = renderDashboard();
+      else if (activeTab === 'planning') view.innerHTML = renderPlanning();
+      else if (activeTab === 'tasks') view.innerHTML = renderTasks();
+      else if (activeTab === 'shopping') view.innerHTML = renderShopping();
+      else if (activeTab === 'notes') view.innerHTML = renderNotes();
+    }
+
+    // =========================================================================
+    // MODALES & ACTIONS
+    // =========================================================================
+    function openModal(html) {
+      document.getElementById('modal-content').innerHTML = html;
+      document.getElementById('modal-backdrop').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modal-backdrop').classList.add('hidden');
+      document.getElementById('modal-content').innerHTML = '';
+    }
+
+    function openMoodModal(preselectedMemberId = null) {
+      const defaultId = preselectedMemberId || state.members[0]?.id || 'aurelien';
+      const member = getMember(defaultId);
+      const currentMood = member.mood || { emoji: '☀️', label: 'De bonne humeur', note: '' };
+
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-display font-bold text-lg text-ink">Humeur du jour</h3>
+          <button onclick="closeModal()" class="text-stone-400 hover:text-ink text-lg">✕</button>
+        </div>
+
+        <form onsubmit="saveMood(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-muted mb-1.5">Membre de la famille</label>
+            <select id="mood-member" onchange="switchMoodMemberPreview(this.value)" class="w-full text-sm px-3.5 py-2.5 rounded-xl border border-stone-200 bg-linen/60">
+              ${state.members.map(m => `<option value="${m.id}" ${m.id === defaultId ? 'selected' : ''}>${escapeHtml(m.name)}</option>`).join('')}
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-muted mb-1.5">Choisir une humeur</label>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              ${MOOD_PRESETS.map(p => `
+                <button type="button" onclick="selectMoodPreset('${p.emoji}', '${escapeHtml(p.label)}')" class="mood-preset-btn flex items-center gap-2 p-2.5 rounded-xl border text-left text-xs font-medium transition ${currentMood.label === p.label ? 'border-ink bg-sand font-semibold' : 'border-stone-200 hover:bg-linen'}">
+                  <span class="text-lg">${p.emoji}</span>
+                  <span class="truncate">${p.label}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-4 gap-2">
+            <div>
+              <label class="block text-xs font-semibold text-muted mb-1">Émoji</label>
+              <input type="text" id="mood-emoji" value="${escapeHtml(currentMood.emoji)}" maxlength="4" class="w-full text-center text-lg px-2 py-2 rounded-xl border border-stone-200" />
+            </div>
+            <div class="col-span-3">
+              <label class="block text-xs font-semibold text-muted mb-1">Libellé</label>
+              <input type="text" id="mood-label" value="${escapeHtml(currentMood.label)}" required class="w-full text-sm px-3 py-2 rounded-xl border border-stone-200" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-muted mb-1">Petit mot (optionnel)</label>
+            <input type="text" id="mood-note" value="${escapeHtml(currentMood.note || '')}" placeholder="Ex. Grosse journée, besoin d'un café..." class="w-full text-sm px-3.5 py-2.5 rounded-xl border border-stone-200" />
+          </div>
+
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-linen text-stone-700 text-sm font-medium">Annuler</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-ink text-white text-sm font-semibold hover:bg-stone-800">Enregistrer</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function selectMoodPreset(emoji, label) {
+      document.getElementById('mood-emoji').value = emoji;
+      document.getElementById('mood-label').value = label;
+    }
+
+    function switchMoodMemberPreview(memberId) {
+      const m = getMember(memberId);
+      if (m && m.mood) {
+        document.getElementById('mood-emoji').value = m.mood.emoji || '☀️';
+        document.getElementById('mood-label').value = m.mood.label || 'De bonne humeur';
+        document.getElementById('mood-note').value = m.mood.note || '';
+      }
+    }
+
+    function saveMood(e) {
+      e.preventDefault();
+      const memberId = document.getElementById('mood-member').value;
+      const emoji = document.getElementById('mood-emoji').value.trim() || '☀️';
+      const label = document.getElementById('mood-label').value.trim() || 'De bonne humeur';
+      const note = document.getElementById('mood-note').value.trim();
+
+      state.members = state.members.map(m => m.id === memberId ? {
+        ...m,
+        mood: { emoji, label, note, updatedAt: new Date().toISOString() }
+      } : m);
+
+      closeModal();
+      saveState(true);
+    }
+
+    function openEventModal(eventId = null, prefillDate = null) {
+      const ev = eventId ? state.events.find(x => x.id === eventId) : null;
+      const defaultDate = ev?.date || prefillDate || toISODate(new Date());
+
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-display font-bold text-lg text-ink">${ev ? "Modifier l'événement" : 'Nouvel événement'}</h3>
+          <button onclick="closeModal()" class="text-stone-400 hover:text-ink text-lg">✕</button>
+        </div>
+
+        <form onsubmit="saveEvent(event, '${ev ? ev.id : ''}')" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-muted mb-1">Titre</label>
+            <input type="text" id="ev-title" required value="${escapeHtml(ev?.title || '')}" placeholder="Ex. Pédiatre, Dîner, Sport..." class="w-full text-sm px-3.5 py-2.5 rounded-xl border border-stone-200" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-muted mb-1">Date</label>
+              <input type="date" id="ev-date" required value="${defaultDate}" class="w-full text-sm px-3.5 py-2.5 rounded-xl border border-stone-200" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-muted mb-1">Membre</label>
+              <select id="ev-member" class="w-full text-sm px-3.5 py-2.5 rounded-xl border border-stone-200 bg-white">
+                ${state.members.map(m => `<option value="${m.id}" ${(ev?.memberId || 'famille') === m.id ? 'selected' : ''}>${escapeHtml(m.name)}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-muted mb-1">Début</label>
+              <input type="time" id="ev-start" value="${ev?.startTime || '09:00'}" class="w-full text-sm px-3.5 py-2.5 rounded-xl border border-stone-200" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-muted mb-1">Fin</label>
+              <input type="time" id="ev-end" value="${ev?.endTime || '10:00'}" class="w-full text-sm px-3.5 py-2.5 rounded-xl border border-stone-200" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-muted mb-1">Lieu (optionnel)</label>
+            <input type="text" id="ev-loc" value="${escapeHtml(ev?.location || '')}" placeholder="Ex. Maison, Albi..." class="w-full text-sm px-3.5 py-2.5 rounded-xl border border-stone-200" />
+          </div>
+
+          <div class="flex items-center justify-between pt-2">
+            ${ev ? `<button type="button" onclick="deleteEvent('${ev.id}')" class="px-3.5 py-2 rounded-xl bg-rose-50 text-rose-700 text-xs font-semibold hover:bg-rose-100">Supprimer</button>` : '<span></span>'}
+            <div class="flex gap-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-linen text-stone-700 text-sm font-medium">Annuler</button>
+              <button type="submit" class="px-5 py-2 rounded-xl bg-ink text-white text-sm font-semibold hover:bg-stone-800">Enregistrer</button>
+            </div>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveEvent(e, existingId) {
+      e.preventDefault();
+      const item = {
+        id: existingId || `ev_${Date.now()}`,
+        title: document.getElementById('ev-title').value.trim(),
+        date: document.getElementById('ev-date').value,
+        memberId: document.getElementById('ev-member').value,
+        startTime: document.getElementById('ev-start').value,
+        endTime: document.getElementById('ev-end').value,
+        location: document.getElementById('ev-loc').value.trim()
+      };
+      if (!item.title || !item.date) return;
+
+      if (existingId) {
+        state.events = state.events.map(x => x.id === existingId ? item : x);
+      } else {
+        state.events.push(item);
+      }
+      closeModal();
+      saveState(true);
+    }
+
+    function deleteEvent(id) {
+      state.events = state.events.filter(x => x.id !== id);
+      closeModal();
+      saveState(true);
+    }
+
+    function openTaskModal(taskId = null) {
+      const task = taskId ? state.tasks.find(x => x.id === taskId) : null;
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-display font-bold text-lg text-ink">${task ? 'Modifier la tâche' : 'Nouvelle tâche'}</h3>
+          <button onclick="closeModal()" class="text-stone-400 hover:text-ink text-lg">✕</button>
+        </div>
+        <form onsubmit="saveTask(event, '${task ? task.id : ''}')" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-muted mb-1">Intitulé</label>
+            <input type="text" id="task-title" required value="${escapeHtml(task?.title || '')}" placeholder="Ex. Appeler la crèche..." class="w-full text-sm px-3.5 py-2.5 rounded-xl border border-stone-200" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-muted mb-1">Assigné à</label>
+              <select id="task-member" class="w-full text-sm px-3.5 py-2.5 rounded-xl border border-stone-200 bg-white">
+                ${state.members.map(m => `<option value="${m.id}" ${(task?.memberId || 'famille') === m.id ? 'selected' : ''}>${escapeHtml(m.name)}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-muted mb-1">Échéance</label>
+              <input type="date" id="task-due" value="${task?.dueDate || toISODate(new Date())}" class="w-full text-sm px-3.5 py-2.5 rounded-xl border border-stone-200" />
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-linen text-stone-700 text-sm font-medium">Annuler</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-ink text-white text-sm font-semibold hover:bg-stone-800">Enregistrer</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveTask(e, existingId) {
+      e.preventDefault();
+      const title = document.getElementById('task-title').value.trim();
+      if (!title) return;
+      const item = {
+        id: existingId || `t_${Date.now()}`,
+        title,
+        memberId: document.getElementById('task-member').value,
+        dueDate: document.getElementById('task-due').value,
+        done: existingId ? (state.tasks.find(x => x.id === existingId)?.done || false) : false
+      };
+      if (existingId) state.tasks = state.tasks.map(x => x.id === existingId ? item : x);
+      else state.tasks.unshift(item);
+      closeModal();
+      saveState(true);
+    }
+
+    function toggleTask(id) {
+      state.tasks = state.tasks.map(t => t.id === id ? { ...t, done: !t.done } : t);
+      saveState(true);
+    }
+
+    function deleteTask(id) {
+      state.tasks = state.tasks.filter(t => t.id !== id);
+      saveState(true);
+    }
+
+    function clearDoneTasks() {
+      state.tasks = state.tasks.filter(t => !t.done);
+      saveState(true);
+    }
+
+    function addShoppingItem(e) {
+      e.preventDefault();
+      const nameEl = document.getElementById('shop-name');
+      const qtyEl = document.getElementById('shop-qty');
+      const catEl = document.getElementById('shop-cat');
+      const name = nameEl.value.trim();
+      if (!name) return;
+
+      state.shopping.unshift({
+        id: `s_${Date.now()}`,
+        name,
+        qty: qtyEl.value.trim(),
+        category: catEl.value,
+        checked: false
+      });
+      nameEl.value = '';
+      qtyEl.value = '';
+      saveState(true);
+    }
+
+    function quickAddShopping(e) {
+      e.preventDefault();
+      const inp = document.getElementById('quick-shop-input');
+      const name = inp.value.trim();
+      if (!name) return;
+      state.shopping.unshift({
+        id: `s_${Date.now()}`,
+        name,
+        qty: '',
+        category: 'Épicerie',
+        checked: false
+      });
+      inp.value = '';
+      saveState(true);
+    }
+
+    function toggleShoppingItem(id) {
+      state.shopping = state.shopping.map(s => s.id === id ? { ...s, checked: !s.checked } : s);
+      saveState(true);
+    }
+
+    function deleteShoppingItem(id) {
+      state.shopping = state.shopping.filter(s => s.id !== id);
+      saveState(true);
+    }
+
+    function clearCheckedShopping() {
+      state.shopping = state.shopping.filter(s => !s.checked);
+      saveState(true);
+    }
+
+    function updateMeal(day, val) {
+      state.meals[day] = val;
+      saveState(true);
+    }
+
+    function openNoteModal(noteId = null) {
+      const note = noteId ? state.notes.find(n => n.id === noteId) : null;
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-display font-bold text-lg text-ink">${note ? 'Modifier le mémo' : 'Nouveau mémo'}</h3>
+          <button onclick="closeModal()" class="text-stone-400 hover:text-ink text-lg">✕</button>
+        </div>
+        <form onsubmit="saveNote(event, '${note ? note.id : ''}')" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-muted mb-1">Titre</label>
+            <input type="text" id="note-title" required value="${escapeHtml(note?.title || '')}" placeholder="Ex. Codes & Infos..." class="w-full text-sm px-3.5 py-2.5 rounded-xl border border-stone-200" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-muted mb-1">Contenu</label>
+            <textarea id="note-content" rows="4" required placeholder="Écris ton mémo ici..." class="w-full text-sm px-3.5 py-2.5 rounded-xl border border-stone-200">${escapeHtml(note?.content || '')}</textarea>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-linen text-stone-700 text-sm font-medium">Annuler</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-ink text-white text-sm font-semibold hover:bg-stone-800">Enregistrer</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveNote(e, existingId) {
+      e.preventDefault();
+      const title = document.getElementById('note-title').value.trim();
+      const content = document.getElementById('note-content').value.trim();
+      if (!title || !content) return;
+      const nowIso = new Date().toISOString();
+
+      if (existingId) {
+        state.notes = state.notes.map(n => n.id === existingId ? { ...n, title, content, updatedAt: nowIso } : n);
+      } else {
+        state.notes.unshift({ id: `n_${Date.now()}`, title, content, updatedAt: nowIso });
+      }
+      closeModal();
+      saveState(true);
+    }
+
+    function deleteNote(id) {
+      state.notes = state.notes.filter(n => n.id !== id);
+      saveState(true);
+    }
+
+    function openMembersModal() {
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-display font-bold text-lg text-ink">Membres de la famille</h3>
+          <button onclick="closeModal()" class="text-stone-400 hover:text-ink text-lg">✕</button>
+        </div>
+
+        <div class="space-y-2.5 mb-5">
+          ${state.members.map((m, i) => {
+            const st = MEMBER_COLORS[m.colorIdx % MEMBER_COLORS.length];
+            return `
+              <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-linen/70 border border-stone-200/70">
+                <div class="flex items-center gap-2.5 flex-1">
+                  <button type="button" onclick="cycleMemberColor('${m.id}')" class="w-6 h-6 rounded-full border border-stone-300 shrink-0" style="background:${st.dot}" title="Changer la couleur"></button>
+                  <input type="text" value="${escapeHtml(m.name)}" onchange="renameMember('${m.id}', this.value)" class="flex-1 text-sm font-medium bg-white px-2.5 py-1 rounded-lg border border-stone-200" />
+                </div>
+                ${state.members.length > 1 ? `<button type="button" onclick="removeMember('${m.id}')" class="text-xs text-stone-400 hover:text-rose-600 px-2">✕</button>` : ''}
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <form onsubmit="addMember(event)" class="flex gap-2">
+          <input type="text" id="new-member-name" placeholder="Ajouter un membre..." class="flex-1 text-sm px-3.5 py-2 rounded-xl border border-stone-200" />
+          <button type="submit" class="px-4 py-2 rounded-xl bg-ink text-white text-xs font-semibold">Ajouter</button>
+        </form>
+      `);
+    }
+
+    function renameMember(id, name) {
+      const clean = name.trim();
+      if (!clean) return;
+      state.members = state.members.map(m => m.id === id ? { ...m, name: clean } : m);
+      saveState(true);
+    }
+
+    function cycleMemberColor(id) {
+      state.members = state.members.map(m => m.id === id ? { ...m, colorIdx: (m.colorIdx + 1) % MEMBER_COLORS.length } : m);
+      saveState(true);
+      openMembersModal();
+    }
+
+    function addMember(e) {
+      e.preventDefault();
+      const inp = document.getElementById('new-member-name');
+      const name = inp.value.trim();
+      if (!name) return;
+      const id = name.toLowerCase().replace(/[^a-z0-9]/g, '') + '_' + Date.now().toString().slice(-4);
+      state.members.push({
+        id,
+        name,
+        colorIdx: state.members.length % MEMBER_COLORS.length,
+        mood: { emoji: '☀️', label: 'De bonne humeur', note: '', updatedAt: new Date().toISOString() }
+      });
+      saveState(true);
+      openMembersModal();
+    }
+
+    function removeMember(id) {
+      if (state.members.length <= 1) return;
+      state.members = state.members.filter(m => m.id !== id);
+      saveState(true);
+      openMembersModal();
+    }
+
+    // =========================================================================
+    // MODALE SYNCHRONISATION SUPABASE & SAUVEGARDE JSON
+    // =========================================================================
+    const SUPABASE_SQL_SETUP = `create table if not exists public.famille_state (
+  id text primary key,
+  payload jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.famille_state enable row level security;
+
+drop policy if exists "famille_state_all_access" on public.famille_state;
+create policy "famille_state_all_access"
+on public.famille_state
+for all
+using (true)
+with check (true);`;
+
+    function openSyncModal() {
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="font-display font-bold text-lg text-ink">Synchronisation & Sauvegarde</h3>
+            <p class="text-xs text-muted">Partage entre ton téléphone et celui de Nadia via Supabase</p>
+          </div>
+          <button onclick="closeModal()" class="text-stone-400 hover:text-ink text-lg">✕</button>
+        </div>
+
+        ${syncStatus === 'error' && syncLastError ? `
+          <div class="mb-4 p-3 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-800">
+            <strong>Erreur de synchro :</strong> ${escapeHtml(syncLastError)}. Vérifie que la table <code>famille_state</code> existe bien dans Supabase et que l'URL / clé sont exactes.
+          </div>
+        ` : ''}
+
+        <form onsubmit="saveSyncSettings(event)" class="space-y-3 mb-5">
+          <div>
+            <label class="block text-xs font-semibold text-muted mb-1">Project URL Supabase</label>
+            <input type="url" id="sb-url" value="${escapeHtml(syncConfig.url || '')}" placeholder="https://xxxx.supabase.co" class="w-full text-sm px-3.5 py-2 rounded-xl border border-stone-200" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-muted mb-1">Clé publique (anon / publishable key)</label>
+            <input type="text" id="sb-key" value="${escapeHtml(syncConfig.anonKey || '')}" placeholder="eyJhbGciOi..." class="w-full text-sm px-3.5 py-2 rounded-xl border border-stone-200" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-muted mb-1">Identifiant du foyer (identique sur les 2 téléphones)</label>
+            <input type="text" id="sb-family" value="${escapeHtml(syncConfig.familyId || 'foyer_thomelet')}" required class="w-full text-sm px-3.5 py-2 rounded-xl border border-stone-200" />
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <button type="button" onclick="pullStateFromSupabase(true)" class="px-3.5 py-2 rounded-xl bg-linen text-stone-700 text-xs font-semibold hover:bg-stone-200/70">↻ Forcer téléchargement</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-ink text-white text-xs font-semibold hover:bg-stone-800">Enregistrer & Synchroniser</button>
+          </div>
+        </form>
+
+        <div class="border-t border-stone-100 pt-4 space-y-2.5 mb-5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-ink">SQL à copier dans Supabase → SQL Editor</span>
+            <button type="button" onclick="copySqlSnippet()" id="copy-sql-btn" class="text-xs font-semibold text-amber-700 hover:underline">Copier le SQL</button>
+          </div>
+          <pre class="text-[11px] bg-stone-900 text-stone-100 p-3 rounded-2xl overflow-x-auto leading-relaxed">${escapeHtml(SUPABASE_SQL_SETUP)}</pre>
+        </div>
+
+        <div class="border-t border-stone-100 pt-4 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex gap-2">
+            <button type="button" onclick="exportJsonBackup()" class="px-3 py-2 rounded-xl bg-linen text-stone-700 text-xs font-semibold hover:bg-stone-200/70">⬇ Export JSON</button>
+            <label class="px-3 py-2 rounded-xl bg-linen text-stone-700 text-xs font-semibold hover:bg-stone-200/70 cursor-pointer">
+              ⬆ Import JSON
+              <input type="file" accept=".json" onchange="importJsonBackup(event)" class="hidden" />
+            </label>
+          </div>
+          <button type="button" onclick="resetDemoData()" class="px-3 py-2 rounded-xl bg-amber-50 text-amber-800 text-xs font-semibold hover:bg-amber-100">Données démo</button>
+        </div>
+      `);
+    }
+
+    function saveSyncSettings(e) {
+      e.preventDefault();
+      syncConfig = {
+        url: document.getElementById('sb-url').value.trim(),
+        anonKey: document.getElementById('sb-key').value.trim(),
+        familyId: document.getElementById('sb-family').value.trim() || 'foyer_thomelet'
+      };
+      localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify(syncConfig));
+      if (isSupabaseConfigured()) {
+        pullStateFromSupabase(false);
+      } else {
+        updateSyncBadge('local');
+      }
+      closeModal();
+      renderAll();
+    }
+
+    function copySqlSnippet() {
+      navigator.clipboard?.writeText(SUPABASE_SQL_SETUP);
+      const btn = document.getElementById('copy-sql-btn');
+      if (btn) btn.textContent = 'Copié ✓';
+    }
+
+    function exportJsonBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `famille-thomelet-${toISODate(new Date())}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importJsonBackup(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || '{}'));
+          state = migrateState(parsed);
+          saveState(true);
+          closeModal();
+        } catch (err) {
+          alert('Fichier JSON invalide.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetDemoData() {
+      state = createDefaultState();
+      saveState(true);
+      closeModal();
+    }
+
+    // =========================================================================
+    // DÉMARRAGE & POLLING LÉGER
+    // =========================================================================
+    renderAll();
+
+    if (isSupabaseConfigured()) {
+      pullStateFromSupabase(false);
+      setInterval(() => {
+        if (!document.hidden) pullStateFromSupabase(false);
+      }, 8000);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) pullStateFromSupabase(false);
+      });
+    }
+  </script>
+</body>
+</html>
