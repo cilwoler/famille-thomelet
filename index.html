@@ -30,15 +30,17 @@
       background-color: #2c2520;
       color: #ffffff;
     }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
 <body class="min-h-screen pb-24">
 
   <!-- En-tête -->
-  <header class="sticky top-0 z-20 bg-[#f7f4ef]/90 backdrop-blur-md border-b border-[#ebe4da]">
-    <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
+  <header class="sticky top-0 z-20 bg-[#f7f4ef]/95 backdrop-blur-md border-b border-[#ebe4da]">
+    <div class="max-w-4xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
       <div>
-        <h1 class="text-lg font-bold tracking-tight text-[#2c2520]">Famille Thomelet</h1>
+        <h1 class="text-lg font-bold tracking-tight text-[#2c2520]">Bonjour la famille Thomelet</h1>
         <p id="today-date" class="text-xs text-[#7c7167] capitalize"></p>
       </div>
       <button onclick="openSyncModal()" id="sync-badge" class="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-amber-100 text-amber-900 border border-amber-200 transition">
@@ -48,7 +50,7 @@
     </div>
   </header>
 
-  <main class="max-w-3xl mx-auto px-4 pt-4 space-y-5">
+  <main class="max-w-4xl mx-auto px-4 pt-4 space-y-5">
 
     <!-- Bannière erreur globale -->
     <div id="global-error" class="hidden p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs flex items-start justify-between gap-3">
@@ -78,29 +80,30 @@
     <!-- Navigation par onglets -->
     <nav class="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
       <button onclick="switchTab('accueil')" data-tab="accueil" class="tab-btn tab-active px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition">Accueil</button>
-      <button onclick="switchTab('agenda')" data-tab="agenda" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-[#ebe4da] text-[#5c524a] whitespace-nowrap transition">Agenda</button>
+      <button onclick="switchTab('planning')" data-tab="planning" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-[#ebe4da] text-[#5c524a] whitespace-nowrap transition">Planning</button>
+      <button onclick="switchTab('calendrier')" data-tab="calendrier" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-[#ebe4da] text-[#5c524a] whitespace-nowrap transition">Calendrier</button>
       <button onclick="switchTab('taches')" data-tab="taches" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-[#ebe4da] text-[#5c524a] whitespace-nowrap transition">Tâches</button>
       <button onclick="switchTab('courses')" data-tab="courses" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-[#ebe4da] text-[#5c524a] whitespace-nowrap transition">Courses</button>
       <button onclick="switchTab('menus')" data-tab="menus" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-[#ebe4da] text-[#5c524a] whitespace-nowrap transition">Menus</button>
     </nav>
 
-    <!-- ONGLET ACCUEIL -->
+    <!-- ==================== ONGLET ACCUEIL ==================== -->
     <div id="view-accueil" class="space-y-5">
-      <!-- Humeurs du foyer -->
+      <!-- Humeurs du foyer (Aurélien, Nadia, Lina, Famille) -->
       <section class="card p-4 space-y-3">
         <div class="flex items-center justify-between">
           <h2 class="text-sm font-bold text-[#2c2520]">Humeur & État du jour</h2>
           <span class="text-[11px] text-[#8c7f73]">Synchro individuelle par membre</span>
         </div>
-        <div id="moods-list" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+        <div id="moods-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
       </section>
 
-      <!-- Aperçu rapide Agenda & Tâches -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <!-- Aperçu rapide Agenda, Tâches & Menu du jour -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <section class="card p-4 space-y-2.5">
           <div class="flex items-center justify-between">
             <h3 class="text-sm font-bold text-[#2c2520]">Prochains rendez-vous</h3>
-            <button onclick="switchTab('agenda')" class="text-xs font-medium text-amber-800 hover:underline">Voir tout</button>
+            <button onclick="switchTab('planning')" class="text-xs font-medium text-amber-800 hover:underline">Planning</button>
           </div>
           <div id="home-events" class="space-y-2 text-xs text-[#5c524a]"></div>
         </section>
@@ -112,32 +115,111 @@
           </div>
           <div id="home-tasks" class="space-y-2 text-xs text-[#5c524a]"></div>
         </section>
+
+        <section class="card p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-[#2c2520]">Menu du jour</h3>
+            <button onclick="switchTab('menus')" class="text-xs font-medium text-amber-800 hover:underline">Semaine</button>
+          </div>
+          <div id="home-menu" class="space-y-2 text-xs text-[#5c524a]"></div>
+        </section>
       </div>
     </div>
 
-    <!-- ONGLET AGENDA -->
-    <div id="view-agenda" class="hidden space-y-4">
+    <!-- ==================== ONGLET PLANNING HEBDOMADAIRE ==================== -->
+    <div id="view-planning" class="hidden space-y-4">
       <section class="card p-4 space-y-3">
-        <h2 class="text-sm font-bold">Ajouter un événement</h2>
-        <form onsubmit="addEvent(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <input id="ev-title" type="text" required placeholder="Titre (ex: Pédiatre Lina, Vélo...)" class="px-3 py-2 rounded-xl border border-[#e2d9ce] text-sm" />
-          <input id="ev-date" type="datetime-local" required class="px-3 py-2 rounded-xl border border-[#e2d9ce] text-sm" />
-          <input id="ev-place" type="text" placeholder="Lieu (optionnel)" class="px-3 py-2 rounded-xl border border-[#e2d9ce] text-sm" />
-          <button type="submit" class="px-4 py-2 rounded-xl bg-[#2c2520] text-white text-sm font-semibold hover:opacity-90">Ajouter à l'agenda</button>
+        <h2 class="text-sm font-bold">Ajouter un créneau / événement</h2>
+        <form onsubmit="addEvent(event, 'plan')" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-2.5">
+          <input id="plan-title" type="text" required placeholder="Titre (ex: Astreinte, Pédiatre, Vélo...)" class="md:col-span-2 px-3 py-2 rounded-xl border border-[#e2d9ce] text-sm" />
+          <input id="plan-date" type="datetime-local" required class="px-3 py-2 rounded-xl border border-[#e2d9ce] text-sm" />
+          <select id="plan-person" class="px-3 py-2 rounded-xl border border-[#e2d9ce] text-sm bg-white">
+            <option value="Famille">Famille</option>
+            <option value="Aurélien">Aurélien</option>
+            <option value="Nadia">Nadia</option>
+            <option value="Lina">Lina</option>
+          </select>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-[#2c2520] text-white text-sm font-semibold hover:opacity-90">Ajouter</button>
+          <input id="plan-place" type="text" placeholder="Lieu ou note (optionnel)" class="md:col-span-3 px-3 py-2 rounded-xl border border-[#e2d9ce] text-sm" />
+          <select id="plan-cat" class="md:col-span-2 px-3 py-2 rounded-xl border border-[#e2d9ce] text-sm bg-white">
+            <option value="Famille">Catégorie : Famille</option>
+            <option value="Travail / Astreinte">Catégorie : Travail / Astreinte</option>
+            <option value="Santé / Lina">Catégorie : Santé / Lina</option>
+            <option value="Sport / Loisirs">Catégorie : Sport / Loisirs</option>
+          </select>
         </form>
       </section>
-      <section class="card p-4 space-y-2.5">
-        <h2 class="text-sm font-bold">Événements à venir</h2>
-        <div id="events-list" class="space-y-2"></div>
+
+      <!-- Navigation Semaine -->
+      <section class="card p-4 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold">Planning de la semaine</h2>
+            <p id="week-range-label" class="text-xs text-[#7c7167]"></p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="changeWeek(-1)" class="px-3 py-1.5 rounded-xl bg-[#faf7f2] border border-[#e2d9ce] text-xs font-semibold hover:bg-stone-100">← Préc.</button>
+            <button onclick="resetWeek()" class="px-3 py-1.5 rounded-xl bg-[#faf7f2] border border-[#e2d9ce] text-xs font-semibold hover:bg-stone-100">Cette semaine</button>
+            <button onclick="changeWeek(1)" class="px-3 py-1.5 rounded-xl bg-[#faf7f2] border border-[#e2d9ce] text-xs font-semibold hover:bg-stone-100">Suiv. →</button>
+          </div>
+        </div>
+        <div id="week-grid" class="grid grid-cols-1 md:grid-cols-7 gap-2.5"></div>
       </section>
     </div>
 
-    <!-- ONGLET TÂCHES -->
+    <!-- ==================== ONGLET CALENDRIER MENSUEL ==================== -->
+    <div id="view-calendrier" class="hidden space-y-4">
+      <section class="card p-4 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 id="cal-month-title" class="text-base font-bold capitalize text-[#2c2520]"></h2>
+          <div class="flex items-center gap-1.5">
+            <button onclick="changeMonth(-1)" class="px-3 py-1.5 rounded-xl bg-[#faf7f2] border border-[#e2d9ce] text-xs font-semibold">←</button>
+            <button onclick="resetMonth()" class="px-3 py-1.5 rounded-xl bg-[#faf7f2] border border-[#e2d9ce] text-xs font-semibold">Aujourd'hui</button>
+            <button onclick="changeMonth(1)" class="px-3 py-1.5 rounded-xl bg-[#faf7f2] border border-[#e2d9ce] text-xs font-semibold">→</button>
+          </div>
+        </div>
+
+        <!-- En-têtes jours -->
+        <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-[#8c7f73]">
+          <div>Lun</div><div>Mar</div><div>Mer</div><div>Jeu</div><div>Ven</div><div>Sam</div><div>Dim</div>
+        </div>
+
+        <!-- Grille du mois -->
+        <div id="cal-grid" class="grid grid-cols-7 gap-1.5"></div>
+      </section>
+
+      <!-- Détail du jour sélectionné -->
+      <section class="card p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 id="selected-day-title" class="text-sm font-bold text-[#2c2520]">Événements du jour</h3>
+          <span class="text-[11px] text-[#8c7f73]">Cliquez sur une date pour voir ou ajouter</span>
+        </div>
+        <div id="selected-day-events" class="space-y-2"></div>
+        <form onsubmit="addEventOnSelectedDay(event)" class="flex flex-col sm:flex-row gap-2 pt-2 border-t border-[#ebe4da]">
+          <input id="cal-quick-title" type="text" required placeholder="Ajouter un événement ce jour-là..." class="flex-1 px-3 py-2 rounded-xl border border-[#e2d9ce] text-xs" />
+          <input id="cal-quick-time" type="time" value="09:00" class="px-3 py-2 rounded-xl border border-[#e2d9ce] text-xs" />
+          <select id="cal-quick-person" class="px-3 py-2 rounded-xl border border-[#e2d9ce] text-xs bg-white">
+            <option value="Famille">Famille</option>
+            <option value="Aurélien">Aurélien</option>
+            <option value="Nadia">Nadia</option>
+            <option value="Lina">Lina</option>
+          </select>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-[#2c2520] text-white text-xs font-semibold">Ajouter</button>
+        </form>
+      </section>
+    </div>
+
+    <!-- ==================== ONGLET TÂCHES ==================== -->
     <div id="view-taches" class="hidden space-y-4">
       <section class="card p-4 space-y-3">
         <h2 class="text-sm font-bold">Nouvelle tâche</h2>
         <form onsubmit="addTask(event)" class="flex flex-col sm:flex-row gap-2.5">
-          <input id="task-title" type="text" required placeholder="Ex: Acheter couches, appeler plombier..." class="flex-1 px-3 py-2 rounded-xl border border-[#e2d9ce] text-sm" />
+          <input id="task-title" type="text" required placeholder="Ex: Acheter couches Lina, appeler plombier..." class="flex-1 px-3 py-2 rounded-xl border border-[#e2d9ce] text-sm" />
+          <select id="task-assignee" class="px-3 py-2 rounded-xl border border-[#e2d9ce] text-sm bg-white">
+            <option value="Famille">Famille</option>
+            <option value="Aurélien">Aurélien</option>
+            <option value="Nadia">Nadia</option>
+          </select>
           <input id="task-due" type="date" class="px-3 py-2 rounded-xl border border-[#e2d9ce] text-sm" />
           <button type="submit" class="px-4 py-2 rounded-xl bg-[#2c2520] text-white text-sm font-semibold hover:opacity-90">Ajouter</button>
         </form>
@@ -148,12 +230,12 @@
       </section>
     </div>
 
-    <!-- ONGLET COURSES -->
+    <!-- ==================== ONGLET COURSES ==================== -->
     <div id="view-courses" class="hidden space-y-4">
       <section class="card p-4 space-y-3">
         <h2 class="text-sm font-bold">Ajouter un article</h2>
         <form onsubmit="addGrocery(event)" class="flex flex-col sm:flex-row gap-2.5">
-          <input id="shop-item" type="text" required placeholder="Article (ex: Lait, Bananes...)" class="flex-1 px-3 py-2 rounded-xl border border-[#e2d9ce] text-sm" />
+          <input id="shop-item" type="text" required placeholder="Article (ex: Lait bébé, Bananes...)" class="flex-1 px-3 py-2 rounded-xl border border-[#e2d9ce] text-sm" />
           <input id="shop-qty" type="text" placeholder="Quantité (ex: x2, 1 kg)" class="sm:w-36 px-3 py-2 rounded-xl border border-[#e2d9ce] text-sm" />
           <button type="submit" class="px-4 py-2 rounded-xl bg-[#2c2520] text-white text-sm font-semibold hover:opacity-90">Ajouter</button>
         </form>
@@ -167,12 +249,12 @@
       </section>
     </div>
 
-    <!-- ONGLET MENUS -->
+    <!-- ==================== ONGLET MENUS ==================== -->
     <div id="view-menus" class="hidden space-y-4">
       <section class="card p-4 space-y-3">
         <div class="flex items-center justify-between">
-          <h2 class="text-sm font-bold">Menus de la semaine</h2>
-          <span class="text-[11px] text-[#8c7f73]">Enregistrement automatique par jour</span>
+          <h2 class="text-sm font-bold">Menus de la semaine (Midi & Soir)</h2>
+          <span class="text-[11px] text-[#8c7f73]">Enregistrement automatique</span>
         </div>
         <div id="menus-list" class="space-y-2.5"></div>
       </section>
@@ -185,7 +267,7 @@
     <div class="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-xl border border-[#ebe4da] max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <h2 class="text-base font-bold text-[#2c2520]">Synchronisation Supabase</h2>
+          <h2 class="text-base font-bold text-[#2c2520]">Synchronisation & Sauvegarde</h2>
           <p class="text-xs text-[#7c7167]">Tables relationnelles · Foyer partagé</p>
         </div>
         <button onclick="closeSyncModal()" class="w-8 h-8 rounded-full hover:bg-stone-100 flex items-center justify-center text-stone-500">✕</button>
@@ -209,8 +291,16 @@
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
-        <button onclick="syncAll(true)" class="px-4 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-xs font-semibold text-[#2c2520]">↻ Actualiser depuis Supabase</button>
+        <button onclick="syncAll(true)" class="px-4 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-xs font-semibold text-[#2c2520]">↻ Forcer téléchargement</button>
         <button onclick="saveSyncConfig()" class="px-5 py-2.5 rounded-xl bg-[#2c2520] text-white text-xs font-semibold hover:opacity-90">Enregistrer & Synchroniser</button>
+      </div>
+
+      <div class="pt-3 border-t border-[#ebe4da] flex items-center justify-between gap-2">
+        <button onclick="exportJson()" class="px-3.5 py-2 rounded-xl bg-[#faf7f2] border border-[#e2d9ce] text-xs font-semibold text-[#2c2520]">↓ Export JSON</button>
+        <label class="px-3.5 py-2 rounded-xl bg-[#faf7f2] border border-[#e2d9ce] text-xs font-semibold text-[#2c2520] cursor-pointer">
+          ↑ Import JSON
+          <input type="file" accept=".json" onchange="importJson(event)" class="hidden" />
+        </label>
       </div>
     </div>
   </div>
@@ -246,9 +336,17 @@
       'Fatigué 😴',
       'De garde / Astreinte 🩺',
       'Balade / Sport 🚴',
+      'Sieste / Calme 🍼',
       'Zen 🌿'
     ];
     const DAYS_OF_WEEK = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
+
+    const PERSON_BADGES = {
+      'Aurélien': 'bg-sky-100 text-sky-900 border-sky-200',
+      'Nadia': 'bg-rose-100 text-rose-900 border-rose-200',
+      'Lina': 'bg-amber-100 text-amber-900 border-amber-200',
+      'Famille': 'bg-emerald-100 text-emerald-900 border-emerald-200'
+    };
 
     let config = {
       url: localStorage.getItem('ft_sb_url') || DEFAULT_URL,
@@ -260,6 +358,7 @@
       moods: [
         { membre_id: 'aurelien', nom_affiche: 'Aurélien', humeur: 'En forme 😄', message: '', updated_at: null },
         { membre_id: 'nadia', nom_affiche: 'Nadia', humeur: 'En forme 😄', message: '', updated_at: null },
+        { membre_id: 'lina', nom_affiche: 'Lina', humeur: 'En forme 😄', message: '', updated_at: null },
         { membre_id: 'famille', nom_affiche: 'Famille', humeur: 'Tous ensemble 🏡', message: '', updated_at: null }
       ],
       events: [],
@@ -268,12 +367,24 @@
       menus: {}
     };
 
+    // État navigation Planning & Calendrier
+    let weekOffset = 0;
+    let calMonthDate = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+    let selectedDateStr = toLocalDateStr(new Date());
+
+    function toLocalDateStr(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
     // 3. Date du jour
     document.getElementById('today-date').textContent = new Date().toLocaleDateString('fr-FR', {
       weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
     });
 
-    // 4. Météo (Albi : lat 43.9289, lon 2.1464 via Open-Meteo)
+    // 4. Météo (Albi via Open-Meteo)
     async function loadWeather() {
       try {
         const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=43.9289&longitude=2.1464&current=temperature_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&timezone=Europe%2FParis');
@@ -357,14 +468,12 @@
       const fid = encodeURIComponent(config.foyer.trim());
 
       try {
-        // S'assurer que le foyer existe
         await sbFetch('foyers', {
           method: 'POST',
           headers: { 'Prefer': 'resolution=ignore-duplicates' },
           body: JSON.stringify({ id: config.foyer.trim(), nom: 'Famille Thomelet' })
         });
 
-        // Charger les 5 tables métier en parallèle
         const [moodsData, eventsData, tasksData, groceriesData, menusData] = await Promise.all([
           sbFetch(`membres_humeurs?foyer_id=eq.${fid}&select=*`),
           sbFetch(`evenements?foyer_id=eq.${fid}&order=date_debut.asc&select=*`),
@@ -373,10 +482,10 @@
           sbFetch(`menus?foyer_id=eq.${fid}&select=*`)
         ]);
 
-        // Fusionner les humeurs distantes sans écraser les membres par défaut absents
         const defaultMembers = [
           { membre_id: 'aurelien', nom_affiche: 'Aurélien', humeur: 'En forme 😄', message: '' },
           { membre_id: 'nadia', nom_affiche: 'Nadia', humeur: 'En forme 😄', message: '' },
+          { membre_id: 'lina', nom_affiche: 'Lina', humeur: 'En forme 😄', message: '' },
           { membre_id: 'famille', nom_affiche: 'Famille', humeur: 'Tous ensemble 🏡', message: '' }
         ];
         state.moods = defaultMembers.map(def => {
@@ -388,7 +497,9 @@
         state.tasks = tasksData || [];
         state.groceries = groceriesData || [];
         state.menus = {};
-        (menusData || []).forEach(m => { state.menus[m.jour_semaine] = m.repas; });
+        (menusData || []).forEach(m => {
+          state.menus[m.jour_semaine] = { midi: m.repas || '', soir: m.repas_soir || '' };
+        });
 
         setSyncStatus('ok', 'Synchronisé');
         renderAll();
@@ -468,9 +579,11 @@
 
     async function addEvent(e) {
       e.preventDefault();
-      const titre = document.getElementById('ev-title').value.trim();
-      const dateVal = document.getElementById('ev-date').value;
-      const lieu = document.getElementById('ev-place').value.trim();
+      const titre = document.getElementById('plan-title').value.trim();
+      const dateVal = document.getElementById('plan-date').value;
+      const lieu = document.getElementById('plan-place').value.trim();
+      const personne = document.getElementById('plan-person').value;
+      const categorie = document.getElementById('plan-cat').value;
       if (!titre || !dateVal) return;
 
       e.target.reset();
@@ -483,6 +596,36 @@
             titre,
             date_debut: new Date(dateVal).toISOString(),
             lieu,
+            personne,
+            categorie,
+            updated_at: new Date().toISOString()
+          })
+        });
+        await syncAll();
+      } catch (err) {
+        setSyncStatus('err', 'Erreur synchro');
+      }
+    }
+
+    async function addEventOnSelectedDay(e) {
+      e.preventDefault();
+      const titre = document.getElementById('cal-quick-title').value.trim();
+      const timeVal = document.getElementById('cal-quick-time').value || '09:00';
+      const personne = document.getElementById('cal-quick-person').value;
+      if (!titre || !selectedDateStr) return;
+
+      document.getElementById('cal-quick-title').value = '';
+      try {
+        setSyncStatus('syncing', 'Ajout...');
+        await sbFetch('evenements', {
+          method: 'POST',
+          body: JSON.stringify({
+            foyer_id: config.foyer.trim(),
+            titre,
+            date_debut: new Date(`${selectedDateStr}T${timeVal}:00`).toISOString(),
+            lieu: '',
+            personne,
+            categorie: 'Famille',
             updated_at: new Date().toISOString()
           })
         });
@@ -505,6 +648,7 @@
     async function addTask(e) {
       e.preventDefault();
       const titre = document.getElementById('task-title').value.trim();
+      const assignee = document.getElementById('task-assignee').value;
       const echeance = document.getElementById('task-due').value || null;
       if (!titre) return;
       e.target.reset();
@@ -515,6 +659,7 @@
           body: JSON.stringify({
             foyer_id: config.foyer.trim(),
             titre,
+            assignee,
             terminee: false,
             echeance,
             updated_at: new Date().toISOString()
@@ -588,8 +733,10 @@
       } catch (err) {}
     }
 
-    async function saveMenu(jour, repas) {
-      state.menus[jour] = repas;
+    async function saveMenu(jour, slot, val) {
+      if (!state.menus[jour]) state.menus[jour] = { midi: '', soir: '' };
+      state.menus[jour][slot] = val;
+      renderHomeMenu();
       try {
         setSyncStatus('syncing', 'Enregistrement...');
         await sbFetch('menus', {
@@ -598,7 +745,8 @@
           body: JSON.stringify({
             foyer_id: config.foyer.trim(),
             jour_semaine: jour,
-            repas,
+            repas: state.menus[jour].midi,
+            repas_soir: state.menus[jour].soir,
             updated_at: new Date().toISOString()
           })
         });
@@ -608,10 +756,13 @@
       }
     }
 
-    // 8. Rendu de l'interface
+    // 8. Rendu complet
     function renderAll() {
       renderMoods();
-      renderEvents();
+      renderHomeEvents();
+      renderHomeMenu();
+      renderWeekPlanning();
+      renderCalendar();
       renderTasks();
       renderGroceries();
       renderMenus();
@@ -641,33 +792,182 @@
       }).join('');
     }
 
-    function renderEvents() {
+    function renderHomeEvents() {
       const fmt = d => new Date(d).toLocaleString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
       const homeEl = document.getElementById('home-events');
-      const listEl = document.getElementById('events-list');
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
+      const upcoming = state.events.filter(ev => new Date(ev.date_debut) >= now);
 
-      if (!state.events.length) {
-        homeEl.innerHTML = '<p class="text-[#8c7f73] italic">Aucun rendez-vous prévu.</p>';
-        listEl.innerHTML = '<p class="text-xs text-[#8c7f73] italic">Aucun événement enregistré.</p>';
-        return;
+      homeEl.innerHTML = upcoming.length
+        ? upcoming.slice(0, 4).map(ev => `
+            <div class="p-2 rounded-xl bg-[#faf7f2] flex items-center justify-between gap-2">
+              <div class="truncate">
+                <span class="font-medium text-[#2c2520]">${ev.titre}</span>
+                <span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-white border border-[#ebe4da]">${ev.personne || 'Famille'}</span>
+              </div>
+              <span class="text-[11px] text-[#8c7f73] whitespace-nowrap">${fmt(ev.date_debut)}</span>
+            </div>
+          `).join('')
+        : '<p class="text-[#8c7f73] italic">Aucun rendez-vous à venir.</p>';
+    }
+
+    function renderHomeMenu() {
+      const jsDay = new Date().getDay(); // 0 = Dimanche
+      const todayName = DAYS_OF_WEEK[jsDay === 0 ? 6 : jsDay - 1];
+      const m = state.menus[todayName] || { midi: '', soir: '' };
+      document.getElementById('home-menu').innerHTML = `
+        <div class="p-2.5 rounded-xl bg-[#faf7f2] space-y-1.5">
+          <p class="text-[11px] font-bold text-[#8c7f73] uppercase">${todayName}</p>
+          <p class="text-xs text-[#2c2520]"><span class="font-semibold">Midi :</span> ${m.midi || '<span class="italic text-[#8c7f73]">Non défini</span>'}</p>
+          <p class="text-xs text-[#2c2520]"><span class="font-semibold">Soir :</span> ${m.soir || '<span class="italic text-[#8c7f73]">Non défini</span>'}</p>
+        </div>
+      `;
+    }
+
+    // Planning hebdomadaire (Lundi -> Dimanche)
+    function changeWeek(delta) { weekOffset += delta; renderWeekPlanning(); }
+    function resetWeek() { weekOffset = 0; renderWeekPlanning(); }
+
+    function renderWeekPlanning() {
+      const today = new Date();
+      const dayOfWeek = today.getDay() === 0 ? 6 : today.getDay() - 1; // Lundi = 0
+      const monday = new Date(today);
+      monday.setDate(today.getDate() - dayOfWeek + weekOffset * 7);
+      monday.setHours(0, 0, 0, 0);
+
+      const sunday = new Date(monday);
+      sunday.setDate(monday.getDate() + 6);
+
+      document.getElementById('week-range-label').textContent =
+        `Du ${monday.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })} au ${sunday.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })}`;
+
+      const todayStr = toLocalDateStr(new Date());
+      const grid = document.getElementById('week-grid');
+      let html = '';
+
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(monday);
+        d.setDate(monday.getDate() + i);
+        const dStr = toLocalDateStr(d);
+        const isToday = dStr === todayStr;
+
+        const dayEvents = state.events.filter(ev => toLocalDateStr(new Date(ev.date_debut)) === dStr);
+
+        html += `
+          <div class="p-2.5 rounded-2xl border ${isToday ? 'bg-amber-50/70 border-amber-300' : 'bg-[#faf7f2] border-[#ebe4da]'} flex flex-col justify-between min-h-[150px]">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between border-b border-[#ebe4da] pb-1.5">
+                <span class="text-xs font-bold ${isToday ? 'text-amber-900' : 'text-[#2c2520]'}">${DAYS_OF_WEEK[i]}</span>
+                <span class="text-[11px] font-semibold ${isToday ? 'px-1.5 py-0.5 rounded-full bg-amber-800 text-white' : 'text-[#7c7167]'}">${d.getDate()}</span>
+              </div>
+              <div class="space-y-1.5">
+                ${dayEvents.length
+                  ? dayEvents.map(ev => {
+                      const timeStr = new Date(ev.date_debut).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+                      const badgeCls = PERSON_BADGES[ev.personne] || PERSON_BADGES['Famille'];
+                      return `
+                        <div class="p-2 rounded-xl bg-white border border-[#ebe4da] space-y-1 shadow-2xs">
+                          <div class="flex items-center justify-between gap-1">
+                            <span class="text-[10px] font-bold text-[#7c7167]">${timeStr}</span>
+                            <button onclick="deleteEvent('${ev.id}')" class="text-[10px] text-stone-400 hover:text-red-600" title="Supprimer">✕</button>
+                          </div>
+                          <p class="text-xs font-semibold text-[#2c2520] leading-snug">${ev.titre}</p>
+                          ${ev.lieu ? `<p class="text-[10px] text-[#7c7167]">📍 ${ev.lieu}</p>` : ''}
+                          <span class="inline-block text-[9px] font-semibold px-1.5 py-0.5 rounded border ${badgeCls}">${ev.personne || 'Famille'}</span>
+                        </div>
+                      `;
+                    }).join('')
+                  : '<p class="text-[11px] text-[#a3988e] italic pt-2">Rien de prévu</p>'
+                }
+              </div>
+            </div>
+          </div>
+        `;
+      }
+      grid.innerHTML = html;
+    }
+
+    // Calendrier mensuel interactif
+    function changeMonth(delta) {
+      calMonthDate = new Date(calMonthDate.getFullYear(), calMonthDate.getMonth() + delta, 1);
+      renderCalendar();
+    }
+    function resetMonth() {
+      const now = new Date();
+      calMonthDate = new Date(now.getFullYear(), now.getMonth(), 1);
+      selectedDateStr = toLocalDateStr(now);
+      renderCalendar();
+    }
+    function selectCalendarDay(dateStr) {
+      selectedDateStr = dateStr;
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const year = calMonthDate.getFullYear();
+      const month = calMonthDate.getMonth();
+      document.getElementById('cal-month-title').textContent = calMonthDate.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+
+      const firstDay = new Date(year, month, 1);
+      const startOffset = firstDay.getDay() === 0 ? 6 : firstDay.getDay() - 1;
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const todayStr = toLocalDateStr(new Date());
+
+      let cells = '';
+      for (let i = 0; i < startOffset; i++) {
+        cells += '<div class="h-14 sm:h-16 rounded-xl bg-stone-50/50"></div>';
       }
 
-      homeEl.innerHTML = state.events.slice(0, 3).map(ev => `
-        <div class="p-2 rounded-xl bg-[#faf7f2] flex items-center justify-between gap-2">
-          <span class="font-medium text-[#2c2520] truncate">${ev.titre}</span>
-          <span class="text-[11px] text-[#8c7f73] whitespace-nowrap">${fmt(ev.date_debut)}</span>
-        </div>
-      `).join('');
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dObj = new Date(year, month, day);
+        const dStr = toLocalDateStr(dObj);
+        const dayEvs = state.events.filter(ev => toLocalDateStr(new Date(ev.date_debut)) === dStr);
+        const isSelected = dStr === selectedDateStr;
+        const isToday = dStr === todayStr;
 
-      listEl.innerHTML = state.events.map(ev => `
-        <div class="p-3 rounded-xl bg-[#faf7f2] border border-[#ebe4da] flex items-center justify-between gap-3">
-          <div>
-            <p class="text-xs font-bold text-[#2c2520]">${ev.titre}</p>
-            <p class="text-[11px] text-[#7c7167]">${fmt(ev.date_debut)} ${ev.lieu ? '· ' + ev.lieu : ''}</p>
-          </div>
-          <button onclick="deleteEvent('${ev.id}')" class="text-xs text-red-600 hover:underline px-2 py-1">Supprimer</button>
-        </div>
-      `).join('');
+        cells += `
+          <button onclick="selectCalendarDay('${dStr}')" class="h-14 sm:h-16 p-1.5 rounded-xl border text-left flex flex-col justify-between transition ${
+            isSelected
+              ? 'bg-[#2c2520] text-white border-[#2c2520]'
+              : isToday
+                ? 'bg-amber-50 border-amber-300 text-[#2c2520]'
+                : 'bg-[#faf7f2] border-[#ebe4da] hover:bg-stone-100 text-[#2c2520]'
+          }">
+            <span class="text-xs font-bold">${day}</span>
+            <div class="flex flex-wrap gap-0.5">
+              ${dayEvs.slice(0, 3).map(() => `<span class="w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-amber-300' : 'bg-amber-700'}"></span>`).join('')}
+              ${dayEvs.length > 3 ? `<span class="text-[9px] leading-none">+${dayEvs.length - 3}</span>` : ''}
+            </div>
+          </button>
+        `;
+      }
+      document.getElementById('cal-grid').innerHTML = cells;
+
+      // Détail du jour sélectionné
+      const selDateObj = new Date(`${selectedDateStr}T12:00:00`);
+      document.getElementById('selected-day-title').textContent = selDateObj.toLocaleDateString('fr-FR', {
+        weekday: 'long', day: 'numeric', month: 'long'
+      });
+
+      const selEvents = state.events.filter(ev => toLocalDateStr(new Date(ev.date_debut)) === selectedDateStr);
+      const selContainer = document.getElementById('selected-day-events');
+      selContainer.innerHTML = selEvents.length
+        ? selEvents.map(ev => {
+            const timeStr = new Date(ev.date_debut).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+            const badgeCls = PERSON_BADGES[ev.personne] || PERSON_BADGES['Famille'];
+            return `
+              <div class="p-2.5 rounded-xl bg-[#faf7f2] border border-[#ebe4da] flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <span class="text-xs font-bold text-[#7c7167]">${timeStr}</span>
+                  <span class="text-xs font-semibold text-[#2c2520]">${ev.titre}</span>
+                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded border ${badgeCls}">${ev.personne || 'Famille'}</span>
+                </div>
+                <button onclick="deleteEvent('${ev.id}')" class="text-xs text-red-600 hover:underline">Supprimer</button>
+              </div>
+            `;
+          }).join('')
+        : '<p class="text-xs text-[#8c7f73] italic">Aucun événement prévu à cette date.</p>';
     }
 
     function renderTasks() {
@@ -677,9 +977,12 @@
 
       homeEl.innerHTML = openTasks.length
         ? openTasks.slice(0, 4).map(t => `
-            <label class="flex items-center gap-2 p-2 rounded-xl bg-[#faf7f2] cursor-pointer">
-              <input type="checkbox" onchange="toggleTask('${t.id}', ${t.terminee})" class="rounded text-[#2c2520]" />
-              <span class="truncate text-[#2c2520]">${t.titre}</span>
+            <label class="flex items-center justify-between gap-2 p-2 rounded-xl bg-[#faf7f2] cursor-pointer">
+              <div class="flex items-center gap-2 truncate">
+                <input type="checkbox" onchange="toggleTask('${t.id}', ${t.terminee})" />
+                <span class="truncate text-[#2c2520]">${t.titre}</span>
+              </div>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-white border border-[#ebe4da]">${t.assignee || 'Famille'}</span>
             </label>
           `).join('')
         : '<p class="text-[#8c7f73] italic">Toutes les tâches sont faites !</p>';
@@ -690,6 +993,7 @@
               <label class="flex items-center gap-2.5 cursor-pointer flex-1">
                 <input type="checkbox" ${t.terminee ? 'checked' : ''} onchange="toggleTask('${t.id}', ${t.terminee})" />
                 <span class="text-xs ${t.terminee ? 'line-through text-[#8c7f73]' : 'font-medium text-[#2c2520]'}">${t.titre}</span>
+                <span class="text-[10px] px-2 py-0.5 rounded bg-white border border-[#ebe4da] text-[#5c524a]">${t.assignee || 'Famille'}</span>
                 ${t.echeance ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">${t.echeance}</span>` : ''}
               </label>
               <button onclick="deleteTask('${t.id}')" class="text-xs text-stone-400 hover:text-red-600 px-1.5">✕</button>
@@ -715,17 +1019,23 @@
 
     function renderMenus() {
       const listEl = document.getElementById('menus-list');
-      listEl.innerHTML = DAYS_OF_WEEK.map(day => `
-        <div class="flex flex-col sm:flex-row sm:items-center gap-2 p-2.5 rounded-xl bg-[#faf7f2] border border-[#ebe4da]">
-          <span class="w-24 text-xs font-bold text-[#2c2520]">${day}</span>
-          <input type="text" value="${(state.menus[day] || '').replace(/"/g, '&quot;')}" onchange="saveMenu('${day}', this.value)" placeholder="Idée repas..." class="flex-1 px-3 py-1.5 rounded-lg bg-white border border-[#e2d9ce] text-xs" />
-        </div>
-      `).join('');
+      listEl.innerHTML = DAYS_OF_WEEK.map(day => {
+        const m = state.menus[day] || { midi: '', soir: '' };
+        return `
+          <div class="p-3 rounded-xl bg-[#faf7f2] border border-[#ebe4da] space-y-2">
+            <div class="text-xs font-bold text-[#2c2520]">${day}</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input type="text" value="${(m.midi || '').replace(/"/g, '&quot;')}" onchange="saveMenu('${day}', 'midi', this.value)" placeholder="Midi..." class="px-3 py-1.5 rounded-lg bg-white border border-[#e2d9ce] text-xs" />
+              <input type="text" value="${(m.soir || '').replace(/"/g, '&quot;')}" onchange="saveMenu('${day}', 'soir', this.value)" placeholder="Soir..." class="px-3 py-1.5 rounded-lg bg-white border border-[#e2d9ce] text-xs" />
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
-    // 9. Navigation & Modale
+    // 9. Navigation & Modale & Export/Import
     function switchTab(tab) {
-      ['accueil', 'agenda', 'taches', 'courses', 'menus'].forEach(t => {
+      ['accueil', 'planning', 'calendrier', 'taches', 'courses', 'menus'].forEach(t => {
         document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
       });
       document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -757,7 +1067,32 @@
       syncAll(true);
     }
 
-    // Initialisation au chargement + rafraîchissement auto quand on revient sur l'app
+    function exportJson() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `famille-thomelet-${toLocalDateStr(new Date())}.json`;
+      a.click();
+    }
+
+    function importJson(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          state = { ...state, ...parsed };
+          renderAll();
+          closeSyncModal();
+        } catch (err) {
+          alert('Fichier JSON invalide.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // Initialisation au chargement + rafraîchissement auto
     loadWeather();
     renderAll();
     if (config.key) syncAll();
