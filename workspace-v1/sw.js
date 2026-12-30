@@ -1,5 +1,5 @@
 'use strict';
-const CACHE='project-workspace-v1-20261230';
+const CACHE='project-workspace-v1.1-20261230';
 const ASSETS=['./','./index.html','./app.css','./app.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('project-workspace-')&&k!==CACHE).map(k=>caches.delete(k)))));});
