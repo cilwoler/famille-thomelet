@@ -10,6 +10,7 @@
   <title>Famille Thomelet</title>
   <link id="pwa-manifest" rel="manifest" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -43,10 +44,11 @@
         <h1 class="text-lg font-bold tracking-tight text-[#2c2520]">Bonjour la famille Thomelet</h1>
         <p id="today-date" class="text-xs text-[#7c7167] capitalize"></p>
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-1.5">
         <span id="ntfy-pill" onclick="openSyncModal()" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-medium bg-white border border-[#ebe4da] text-[#5c524a] cursor-pointer hover:bg-stone-50" title="Configurer les notifications ntfy">
           🔔 <span id="ntfy-pill-text">Notifs off</span>
         </span>
+        <button type="button" onclick="syncAll()" id="quick-sync-btn" class="px-2.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-[#ebe4da] text-[#2c2520] hover:bg-stone-100 transition" title="Synchroniser maintenant">↻</button>
         <button onclick="openSyncModal()" id="sync-badge" class="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-amber-100 text-amber-900 border border-amber-200 transition">
           <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
           <span id="sync-label">Configurer synchro</span>
@@ -90,20 +92,19 @@
       <button onclick="switchTab('taches')" data-tab="taches" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-[#ebe4da] text-[#5c524a] whitespace-nowrap transition">Tâches</button>
       <button onclick="switchTab('courses')" data-tab="courses" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-[#ebe4da] text-[#5c524a] whitespace-nowrap transition">Courses</button>
       <button onclick="switchTab('menus')" data-tab="menus" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-[#ebe4da] text-[#5c524a] whitespace-nowrap transition">Menus</button>
+      <button onclick="switchTab('parametres')" data-tab="parametres" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-[#ebe4da] text-[#5c524a] whitespace-nowrap transition">⚙️ Paramètres</button>
     </nav>
 
     <!-- ==================== ONGLET ACCUEIL ==================== -->
     <div id="view-accueil" class="space-y-5">
-      <!-- Humeurs du foyer (Aurélien, Nadia, Lina, Famille) -->
       <section class="card p-4 space-y-3">
         <div class="flex items-center justify-between">
           <h2 class="text-sm font-bold text-[#2c2520]">Humeur & État du jour</h2>
-          <span class="text-[11px] text-[#8c7f73]">Synchro individuelle par membre</span>
+          <span class="text-[11px] text-[#8c7f73]">Synchro temps réel</span>
         </div>
         <div id="moods-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
       </section>
 
-      <!-- Aperçu rapide Agenda, Tâches & Menu du jour -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <section class="card p-4 space-y-2.5">
           <div class="flex items-center justify-between">
@@ -138,24 +139,13 @@
         <form onsubmit="addEvent(event)" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-2.5">
           <input id="plan-title" type="text" required placeholder="Titre (ex: Astreinte, Pédiatre, Vélo...)" class="md:col-span-2 px-3 py-2 rounded-xl border border-[#e2d9ce] text-sm" />
           <input id="plan-date" type="datetime-local" required class="px-3 py-2 rounded-xl border border-[#e2d9ce] text-sm" />
-          <select id="plan-person" class="px-3 py-2 rounded-xl border border-[#e2d9ce] text-sm bg-white">
-            <option value="Famille">Famille</option>
-            <option value="Aurélien">Aurélien</option>
-            <option value="Nadia">Nadia</option>
-            <option value="Lina">Lina</option>
-          </select>
+          <select id="plan-person" class="px-3 py-2 rounded-xl border border-[#e2d9ce] text-sm bg-white"></select>
           <button type="submit" class="px-4 py-2 rounded-xl bg-[#2c2520] text-white text-sm font-semibold hover:opacity-90">Ajouter</button>
           <input id="plan-place" type="text" placeholder="Lieu ou note (optionnel)" class="md:col-span-3 px-3 py-2 rounded-xl border border-[#e2d9ce] text-sm" />
-          <select id="plan-cat" class="md:col-span-2 px-3 py-2 rounded-xl border border-[#e2d9ce] text-sm bg-white">
-            <option value="Famille">Catégorie : Famille</option>
-            <option value="Travail / Astreinte">Catégorie : Travail / Astreinte</option>
-            <option value="Santé / Lina">Catégorie : Santé / Lina</option>
-            <option value="Sport / Loisirs">Catégorie : Sport / Loisirs</option>
-          </select>
+          <select id="plan-cat" class="md:col-span-2 px-3 py-2 rounded-xl border border-[#e2d9ce] text-sm bg-white"></select>
         </form>
       </section>
 
-      <!-- Navigation Semaine -->
       <section class="card p-4 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -191,7 +181,6 @@
         <div id="cal-grid" class="grid grid-cols-7 gap-1.5"></div>
       </section>
 
-      <!-- Détail du jour sélectionné -->
       <section class="card p-4 space-y-3">
         <div class="flex items-center justify-between">
           <h3 id="selected-day-title" class="text-sm font-bold text-[#2c2520]">Événements du jour</h3>
@@ -201,12 +190,8 @@
         <form onsubmit="addEventOnSelectedDay(event)" class="flex flex-col sm:flex-row gap-2 pt-2 border-t border-[#ebe4da]">
           <input id="cal-quick-title" type="text" required placeholder="Ajouter un événement ce jour-là..." class="flex-1 px-3 py-2 rounded-xl border border-[#e2d9ce] text-xs" />
           <input id="cal-quick-time" type="time" value="09:00" class="px-3 py-2 rounded-xl border border-[#e2d9ce] text-xs" />
-          <select id="cal-quick-person" class="px-3 py-2 rounded-xl border border-[#e2d9ce] text-xs bg-white">
-            <option value="Famille">Famille</option>
-            <option value="Aurélien">Aurélien</option>
-            <option value="Nadia">Nadia</option>
-            <option value="Lina">Lina</option>
-          </select>
+          <select id="cal-quick-person" class="px-3 py-2 rounded-xl border border-[#e2d9ce] text-xs bg-white"></select>
+          <select id="cal-quick-cat" class="px-3 py-2 rounded-xl border border-[#e2d9ce] text-xs bg-white"></select>
           <button type="submit" class="px-4 py-2 rounded-xl bg-[#2c2520] text-white text-xs font-semibold">Ajouter</button>
         </form>
       </section>
@@ -218,11 +203,7 @@
         <h2 class="text-sm font-bold">Nouvelle tâche</h2>
         <form onsubmit="addTask(event)" class="flex flex-col sm:flex-row gap-2.5">
           <input id="task-title" type="text" required placeholder="Ex: Acheter couches Lina, appeler plombier..." class="flex-1 px-3 py-2 rounded-xl border border-[#e2d9ce] text-sm" />
-          <select id="task-assignee" class="px-3 py-2 rounded-xl border border-[#e2d9ce] text-sm bg-white">
-            <option value="Famille">Famille</option>
-            <option value="Aurélien">Aurélien</option>
-            <option value="Nadia">Nadia</option>
-          </select>
+          <select id="task-assignee" class="px-3 py-2 rounded-xl border border-[#e2d9ce] text-sm bg-white"></select>
           <input id="task-due" type="date" class="px-3 py-2 rounded-xl border border-[#e2d9ce] text-sm" />
           <button type="submit" class="px-4 py-2 rounded-xl bg-[#2c2520] text-white text-sm font-semibold hover:opacity-90">Ajouter</button>
         </form>
@@ -263,6 +244,45 @@
       </section>
     </div>
 
+    <!-- ==================== ONGLET PARAMÈTRES (MEMBRES, CATÉGORIES, HUMEURS) ==================== -->
+    <div id="view-parametres" class="hidden space-y-4">
+      <section class="card p-4 space-y-3">
+        <div>
+          <h2 class="text-sm font-bold text-[#2c2520]">Membres de la famille</h2>
+          <p class="text-xs text-[#7c7167]">Utilisés dans les cartes d'humeur, le planning, le calendrier et les tâches.</p>
+        </div>
+        <form onsubmit="addConfigItem(event, 'membres', 'cfg-add-member')" class="flex gap-2">
+          <input id="cfg-add-member" type="text" required placeholder="Ex: Sherlock, Mamie..." class="flex-1 px-3 py-2 rounded-xl border border-[#e2d9ce] text-sm" />
+          <button type="submit" class="px-4 py-2 rounded-xl bg-[#2c2520] text-white text-xs font-semibold hover:opacity-90">Ajouter</button>
+        </form>
+        <div id="cfg-members-list" class="flex flex-wrap gap-2"></div>
+      </section>
+
+      <section class="card p-4 space-y-3">
+        <div>
+          <h2 class="text-sm font-bold text-[#2c2520]">Catégories d'événements planning</h2>
+          <p class="text-xs text-[#7c7167]">Disponibles lors de l'ajout d'un événement dans le planning et le calendrier.</p>
+        </div>
+        <form onsubmit="addConfigItem(event, 'categories', 'cfg-add-cat')" class="flex gap-2">
+          <input id="cfg-add-cat" type="text" required placeholder="Ex: Crèche, Vacances, DIY..." class="flex-1 px-3 py-2 rounded-xl border border-[#e2d9ce] text-sm" />
+          <button type="submit" class="px-4 py-2 rounded-xl bg-[#2c2520] text-white text-xs font-semibold hover:opacity-90">Ajouter</button>
+        </form>
+        <div id="cfg-categories-list" class="flex flex-wrap gap-2"></div>
+      </section>
+
+      <section class="card p-4 space-y-3">
+        <div>
+          <h2 class="text-sm font-bold text-[#2c2520]">Humeurs possibles</h2>
+          <p class="text-xs text-[#7c7167]">Proposées dans la liste déroulante de chaque membre sur l'accueil.</p>
+        </div>
+        <form onsubmit="addConfigItem(event, 'humeurs', 'cfg-add-mood')" class="flex gap-2">
+          <input id="cfg-add-mood" type="text" required placeholder="Ex: Motivé 🔥, En balade 🐶..." class="flex-1 px-3 py-2 rounded-xl border border-[#e2d9ce] text-sm" />
+          <button type="submit" class="px-4 py-2 rounded-xl bg-[#2c2520] text-white text-xs font-semibold hover:opacity-90">Ajouter</button>
+        </form>
+        <div id="cfg-moods-list" class="flex flex-wrap gap-2"></div>
+      </section>
+    </div>
+
   </main>
 
   <!-- MODALE SYNCHRONISATION SUPABASE & NOTIFICATIONS NTFY -->
@@ -271,7 +291,7 @@
       <div class="flex items-center justify-between">
         <div>
           <h2 class="text-base font-bold text-[#2c2520]">Synchronisation & Notifications</h2>
-          <p class="text-xs text-[#7c7167]">Supabase + alertes mobiles ntfy (Samsung & iPhone)</p>
+          <p class="text-xs text-[#7c7167]">Supabase Realtime + alertes mobiles ntfy</p>
         </div>
         <button onclick="closeSyncModal()" class="w-8 h-8 rounded-full hover:bg-stone-100 flex items-center justify-center text-stone-500">✕</button>
       </div>
@@ -292,7 +312,6 @@
           <input id="cfg-foyer" type="text" placeholder="foyer_thomelet" class="w-full px-3 py-2 rounded-xl border border-[#e2d9ce] text-sm" />
         </div>
 
-        <!-- Configuration canal ntfy -->
         <div class="pt-2 border-t border-[#ebe4da] space-y-2">
           <div class="flex items-center justify-between">
             <label class="block text-xs font-semibold text-[#2c2520]">Canal secret ntfy (notifications mobiles)</label>
@@ -340,27 +359,57 @@
       document.getElementById('pwa-manifest').setAttribute('href', URL.createObjectURL(blob));
     })();
 
-    // 2. Configuration & État local
+    // 2. Configuration & valeurs par défaut
     const DEFAULT_URL = 'https://pxnrozrhebmccoyvkzbk.supabase.co';
     const DEFAULT_FOYER = 'foyer_thomelet';
     const APP_PUBLIC_URL = 'https://cilwoler.github.io/famille-thomelet/';
-    const MOOD_OPTIONS = [
-      'En forme 😄',
-      'Concentré 🎯',
-      'Fatigué 😴',
-      'De garde / Astreinte 🩺',
-      'Balade / Sport 🚴',
-      'Sieste / Calme 🍼',
-      'Zen 🌿'
-    ];
     const DAYS_OF_WEEK = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
 
-    const PERSON_BADGES = {
-      'Aurélien': 'bg-sky-100 text-sky-900 border-sky-200',
-      'Nadia': 'bg-rose-100 text-rose-900 border-rose-200',
-      'Lina': 'bg-amber-100 text-amber-900 border-amber-200',
-      'Famille': 'bg-emerald-100 text-emerald-900 border-emerald-200'
+    const DEFAULT_APP_CONFIG = {
+      membres: ['Aurélien', 'Nadia', 'Lina', 'Famille'],
+      categories: ['Famille', 'Travail / Astreinte', 'Santé / Lina', 'Sport / Loisirs'],
+      humeurs: [
+        'En forme 😄',
+        'Concentré 🎯',
+        'Fatigué 😴',
+        'De garde / Astreinte 🩺',
+        'Balade / Sport 🚴',
+        'Sieste / Calme 🍼',
+        'Zen 🌿'
+      ]
     };
+
+    const BADGE_PALETTE = [
+      'bg-sky-100 text-sky-900 border-sky-200',
+      'bg-rose-100 text-rose-900 border-rose-200',
+      'bg-amber-100 text-amber-900 border-amber-200',
+      'bg-emerald-100 text-emerald-900 border-emerald-200',
+      'bg-violet-100 text-violet-900 border-violet-200',
+      'bg-teal-100 text-teal-900 border-teal-200'
+    ];
+
+    function slugifyMember(name) {
+      return name
+        .toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '_')
+        .replace(/^_|_$/g, '') || 'membre';
+    }
+
+    function getPersonBadge(name) {
+      const idx = state.appConfig.membres.indexOf(name);
+      return BADGE_PALETTE[(idx >= 0 ? idx : 0) % BADGE_PALETTE.length];
+    }
+
+    function loadLocalAppConfig() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('ft_app_config') || 'null');
+        if (saved && Array.isArray(saved.membres) && Array.isArray(saved.categories) && Array.isArray(saved.humeurs)) {
+          return saved;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_APP_CONFIG));
+    }
 
     let config = {
       url: localStorage.getItem('ft_sb_url') || DEFAULT_URL,
@@ -370,19 +419,14 @@
     };
 
     let state = {
-      moods: [
-        { membre_id: 'aurelien', nom_affiche: 'Aurélien', humeur: 'En forme 😄', message: '', updated_at: null },
-        { membre_id: 'nadia', nom_affiche: 'Nadia', humeur: 'En forme 😄', message: '', updated_at: null },
-        { membre_id: 'lina', nom_affiche: 'Lina', humeur: 'En forme 😄', message: '', updated_at: null },
-        { membre_id: 'famille', nom_affiche: 'Famille', humeur: 'Tous ensemble 🏡', message: '', updated_at: null }
-      ],
+      appConfig: loadLocalAppConfig(),
+      moods: [],
       events: [],
       tasks: [],
       groceries: [],
       menus: {}
     };
 
-    // État navigation Planning & Calendrier
     let weekOffset = 0;
     let calMonthDate = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
     let selectedDateStr = toLocalDateStr(new Date());
@@ -414,11 +458,7 @@
       try {
         await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}`, {
           method: 'POST',
-          headers: {
-            'Title': title,
-            'Tags': tag,
-            'Click': APP_PUBLIC_URL
-          },
+          headers: { 'Title': title, 'Tags': tag, 'Click': APP_PUBLIC_URL },
           body: message
         });
       } catch (e) {
@@ -439,12 +479,11 @@
       alert('Notification de test envoyée sur le canal : ' + topicInput);
     }
 
-    // 4. Date du jour
+    // 4. Date & Météo (Albi via Open-Meteo)
     document.getElementById('today-date').textContent = new Date().toLocaleDateString('fr-FR', {
       weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
     });
 
-    // 5. Météo (Albi via Open-Meteo)
     async function loadWeather() {
       try {
         const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=43.9289&longitude=2.1464&current=temperature_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&timezone=Europe%2FParis');
@@ -473,7 +512,7 @@
       return { icon: '⛈️', label: 'Orage' };
     }
 
-    // 6. Client REST Supabase (tables relationnelles)
+    // 5. Client REST Supabase
     async function sbFetch(path, options = {}) {
       const cleanUrl = config.url.trim().replace(/\/+$/, '');
       const cleanKey = config.key.trim();
@@ -514,13 +553,32 @@
       }
     }
 
-    // 7. Chargement complet depuis les 6 tables
+    // 6. Chargement complet (données + configuration foyer)
+    function mergeMoodsWithMembers(moodsData) {
+      const defaultMood = state.appConfig.humeurs[0] || 'En forme 😄';
+      state.moods = state.appConfig.membres.map(name => {
+        const mid = slugifyMember(name);
+        const found = (moodsData || []).find(m => m.membre_id === mid || m.nom_affiche === name);
+        return found || { membre_id: mid, nom_affiche: name, humeur: defaultMood, message: '', updated_at: null };
+      });
+    }
+
+    let isSyncing = false;
+    let lastEditAt = 0;
+    document.addEventListener('input', () => { lastEditAt = Date.now(); }, true);
+
     async function syncAll(fromModal = false) {
+      if (isSyncing) return;
+      if (!fromModal && Date.now() - lastEditAt < 2500) return;
+
       if (!config.key.trim()) {
         setSyncStatus('err', 'Clé manquante');
+        mergeMoodsWithMembers(state.moods);
         renderAll();
         return;
       }
+
+      isSyncing = true;
       setSyncStatus('syncing', 'Synchronisation...');
       document.getElementById('modal-error').classList.add('hidden');
       document.getElementById('global-error').classList.add('hidden');
@@ -534,7 +592,8 @@
           body: JSON.stringify({ id: config.foyer.trim(), nom: 'Famille Thomelet' })
         });
 
-        const [moodsData, eventsData, tasksData, groceriesData, menusData] = await Promise.all([
+        const [foyerData, moodsData, eventsData, tasksData, groceriesData, menusData] = await Promise.all([
+          sbFetch(`foyers?id=eq.${fid}&select=*`),
           sbFetch(`membres_humeurs?foyer_id=eq.${fid}&select=*`),
           sbFetch(`evenements?foyer_id=eq.${fid}&order=date_debut.asc&select=*`),
           sbFetch(`taches?foyer_id=eq.${fid}&order=terminee.asc,updated_at.desc&select=*`),
@@ -542,17 +601,15 @@
           sbFetch(`menus?foyer_id=eq.${fid}&select=*`)
         ]);
 
-        const defaultMembers = [
-          { membre_id: 'aurelien', nom_affiche: 'Aurélien', humeur: 'En forme 😄', message: '' },
-          { membre_id: 'nadia', nom_affiche: 'Nadia', humeur: 'En forme 😄', message: '' },
-          { membre_id: 'lina', nom_affiche: 'Lina', humeur: 'En forme 😄', message: '' },
-          { membre_id: 'famille', nom_affiche: 'Famille', humeur: 'Tous ensemble 🏡', message: '' }
-        ];
-        state.moods = defaultMembers.map(def => {
-          const found = (moodsData || []).find(m => m.membre_id === def.membre_id);
-          return found ? found : def;
-        });
+        if (foyerData && foyerData[0] && foyerData[0].config_json) {
+          const remoteCfg = foyerData[0].config_json;
+          if (Array.isArray(remoteCfg.membres) && remoteCfg.membres.length) state.appConfig.membres = remoteCfg.membres;
+          if (Array.isArray(remoteCfg.categories) && remoteCfg.categories.length) state.appConfig.categories = remoteCfg.categories;
+          if (Array.isArray(remoteCfg.humeurs) && remoteCfg.humeurs.length) state.appConfig.humeurs = remoteCfg.humeurs;
+          localStorage.setItem('ft_app_config', JSON.stringify(state.appConfig));
+        }
 
+        mergeMoodsWithMembers(moodsData);
         state.events = eventsData || [];
         state.tasks = tasksData || [];
         state.groceries = groceriesData || [];
@@ -575,10 +632,93 @@
           document.getElementById('global-error-text').textContent = msg;
           document.getElementById('global-error').classList.remove('hidden');
         }
+      } finally {
+        isSyncing = false;
       }
     }
 
-    // 8. Actions unitaires par table + envoi notification ntfy
+    // 7. Gestion de la configuration (membres, catégories, humeurs)
+    async function saveAppConfig(actionLabel) {
+      localStorage.setItem('ft_app_config', JSON.stringify(state.appConfig));
+      mergeMoodsWithMembers(state.moods);
+      renderAll();
+
+      if (!config.key.trim()) return;
+      const fid = encodeURIComponent(config.foyer.trim());
+      try {
+        setSyncStatus('syncing', 'Enregistrement...');
+        await sbFetch(`foyers?id=eq.${fid}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ config_json: state.appConfig })
+        });
+        setSyncStatus('ok', 'Synchronisé');
+        if (actionLabel) sendNtfy('Paramètres mis à jour', actionLabel, 'gear');
+      } catch (e) {
+        setSyncStatus('err', 'Erreur synchro');
+      }
+    }
+
+    function addConfigItem(e, key, inputId) {
+      e.preventDefault();
+      const input = document.getElementById(inputId);
+      const val = input.value.trim();
+      if (!val) return;
+      if (state.appConfig[key].includes(val)) {
+        input.value = '';
+        return;
+      }
+      state.appConfig[key].push(val);
+      input.value = '';
+      const labels = { membres: 'Membre ajouté', categories: 'Catégorie ajoutée', humeurs: 'Humeur ajoutée' };
+      saveAppConfig(`${labels[key]} : ${val}`);
+    }
+
+    function removeConfigItem(key, val) {
+      if (state.appConfig[key].length <= 1) {
+        alert('Conservez au moins un élément dans cette liste.');
+        return;
+      }
+      state.appConfig[key] = state.appConfig[key].filter(x => x !== val);
+      const labels = { membres: 'Membre retiré', categories: 'Catégorie retirée', humeurs: 'Humeur retirée' };
+      saveAppConfig(`${labels[key]} : ${val}`);
+    }
+
+    function renderConfigSelectors() {
+      const memberOptions = state.appConfig.membres.map(m => `<option value="${m.replace(/"/g, '&quot;')}">${m}</option>`).join('');
+      const catOptions = state.appConfig.categories.map(c => `<option value="${c.replace(/"/g, '&quot;')}">${c}</option>`).join('');
+
+      ['plan-person', 'cal-quick-person', 'task-assignee'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const prev = el.value;
+        el.innerHTML = memberOptions;
+        if (prev && state.appConfig.membres.includes(prev)) el.value = prev;
+      });
+
+      ['plan-cat', 'cal-quick-cat'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const prev = el.value;
+        el.innerHTML = catOptions;
+        if (prev && state.appConfig.categories.includes(prev)) el.value = prev;
+      });
+    }
+
+    function renderConfigTab() {
+      const renderChips = (list, key, containerId) => {
+        document.getElementById(containerId).innerHTML = list.map(item => `
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#faf7f2] border border-[#ebe4da] text-xs font-medium text-[#2c2520]">
+            ${item}
+            <button type="button" onclick="removeConfigItem('${key}', '${item.replace(/'/g, "\\'")}')" class="text-stone-400 hover:text-red-600 font-bold leading-none" title="Supprimer">✕</button>
+          </span>
+        `).join('');
+      };
+      renderChips(state.appConfig.membres, 'membres', 'cfg-members-list');
+      renderChips(state.appConfig.categories, 'categories', 'cfg-categories-list');
+      renderChips(state.appConfig.humeurs, 'humeurs', 'cfg-moods-list');
+    }
+
+    // 8. Actions unitaires par table + notifications ntfy
     async function updateMood(membreId, nomAffiche, newMood) {
       const idx = state.moods.findIndex(m => m.membre_id === membreId);
       const currentMsg = idx >= 0 ? (state.moods[idx].message || '') : '';
@@ -612,7 +752,7 @@
 
     async function updateMoodMessage(membreId, nomAffiche, newMessage) {
       const idx = state.moods.findIndex(m => m.membre_id === membreId);
-      const currentMood = idx >= 0 ? state.moods[idx].humeur : 'En forme 😄';
+      const currentMood = idx >= 0 ? state.moods[idx].humeur : (state.appConfig.humeurs[0] || 'En forme 😄');
       const nowIso = new Date().toISOString();
       if (idx >= 0) {
         state.moods[idx].message = newMessage;
@@ -666,8 +806,8 @@
             updated_at: new Date().toISOString()
           })
         });
-        await syncAll();
-        sendNtfy('Nouvel événement', `${titre} (${personne}) · ${dateLabel}${lieu ? ' à ' + lieu : ''}`, 'calendar');
+        await syncAll(true);
+        sendNtfy('Nouvel événement', `${titre} (${personne} · ${categorie}) · ${dateLabel}${lieu ? ' à ' + lieu : ''}`, 'calendar');
       } catch (err) {
         setSyncStatus('err', 'Erreur synchro');
       }
@@ -678,6 +818,7 @@
       const titre = document.getElementById('cal-quick-title').value.trim();
       const timeVal = document.getElementById('cal-quick-time').value || '09:00';
       const personne = document.getElementById('cal-quick-person').value;
+      const categorie = document.getElementById('cal-quick-cat').value;
       if (!titre || !selectedDateStr) return;
 
       document.getElementById('cal-quick-title').value = '';
@@ -694,12 +835,12 @@
             date_debut: dateObj.toISOString(),
             lieu: '',
             personne,
-            categorie: 'Famille',
+            categorie,
             updated_at: new Date().toISOString()
           })
         });
-        await syncAll();
-        sendNtfy('Nouvel événement', `${titre} (${personne}) · ${dateLabel}`, 'calendar');
+        await syncAll(true);
+        sendNtfy('Nouvel événement', `${titre} (${personne} · ${categorie}) · ${dateLabel}`, 'calendar');
       } catch (err) {
         setSyncStatus('err', 'Erreur synchro');
       }
@@ -710,7 +851,7 @@
       try {
         setSyncStatus('syncing', 'Suppression...');
         await sbFetch(`evenements?id=eq.${id}`, { method: 'DELETE' });
-        await syncAll();
+        await syncAll(true);
         sendNtfy('Événement supprimé', ev ? `${ev.titre} (${ev.personne || 'Famille'})` : 'Un événement a été supprimé', 'wastebasket');
       } catch (err) {
         setSyncStatus('err', 'Erreur synchro');
@@ -737,7 +878,7 @@
             updated_at: new Date().toISOString()
           })
         });
-        await syncAll();
+        await syncAll(true);
         sendNtfy('Nouvelle tâche', `${titre} (Pour : ${assignee}${echeance ? ' · Échéance ' + echeance : ''})`, 'pushpin');
       } catch (err) {
         setSyncStatus('err', 'Erreur synchro');
@@ -753,7 +894,7 @@
           method: 'PATCH',
           body: JSON.stringify({ terminee: nextState, updated_at: new Date().toISOString() })
         });
-        await syncAll();
+        await syncAll(true);
         sendNtfy(
           nextState ? 'Tâche terminée' : 'Tâche réouverte',
           task ? `${task.titre} (${task.assignee || 'Famille'})` : 'Statut de tâche mis à jour',
@@ -768,7 +909,7 @@
       const task = state.tasks.find(x => x.id === id);
       try {
         await sbFetch(`taches?id=eq.${id}`, { method: 'DELETE' });
-        await syncAll();
+        await syncAll(true);
         sendNtfy('Tâche supprimée', task ? task.titre : 'Une tâche a été supprimée', 'wastebasket');
       } catch (err) {}
     }
@@ -791,7 +932,7 @@
             updated_at: new Date().toISOString()
           })
         });
-        await syncAll();
+        await syncAll(true);
         sendNtfy('Liste de courses', `+ ${article}${quantite ? ' (' + quantite + ')' : ''}`, 'shopping_cart');
       } catch (err) {
         setSyncStatus('err', 'Erreur synchro');
@@ -806,10 +947,8 @@
           method: 'PATCH',
           body: JSON.stringify({ coche: nextState, updated_at: new Date().toISOString() })
         });
-        await syncAll();
-        if (item) {
-          sendNtfy('Courses mises à jour', `${nextState ? '✓ Pris' : '↺ Remis'} : ${item.article}`, 'shopping_cart');
-        }
+        await syncAll(true);
+        if (item) sendNtfy('Courses mises à jour', `${nextState ? '✓ Pris' : '↺ Remis'} : ${item.article}`, 'shopping_cart');
       } catch (err) {}
     }
 
@@ -817,7 +956,7 @@
       const fid = encodeURIComponent(config.foyer.trim());
       try {
         await sbFetch(`courses?foyer_id=eq.${fid}&coche=eq.true`, { method: 'DELETE' });
-        await syncAll();
+        await syncAll(true);
         sendNtfy('Courses nettoyées', 'Les articles cochés ont été supprimés de la liste.', 'wastebasket');
       } catch (err) {}
     }
@@ -848,6 +987,8 @@
 
     // 9. Rendu complet
     function renderAll() {
+      renderConfigSelectors();
+      renderConfigTab();
       renderMoods();
       renderHomeEvents();
       renderHomeMenu();
@@ -861,11 +1002,11 @@
     function renderMoods() {
       const container = document.getElementById('moods-list');
       container.innerHTML = state.moods.map(m => {
-        const optionsHtml = MOOD_OPTIONS.map(opt =>
-          `<option value="${opt}" ${m.humeur === opt ? 'selected' : ''}>${opt}</option>`
+        const optionsHtml = state.appConfig.humeurs.map(opt =>
+          `<option value="${opt.replace(/"/g, '&quot;')}" ${m.humeur === opt ? 'selected' : ''}>${opt}</option>`
         ).join('');
-        const customOption = !MOOD_OPTIONS.includes(m.humeur)
-          ? `<option value="${m.humeur}" selected>${m.humeur}</option>`
+        const customOption = !state.appConfig.humeurs.includes(m.humeur)
+          ? `<option value="${m.humeur.replace(/"/g, '&quot;')}" selected>${m.humeur}</option>`
           : '';
         return `
           <div class="p-3 rounded-2xl bg-[#faf7f2] border border-[#ebe4da] space-y-2">
@@ -873,10 +1014,10 @@
               <span class="text-xs font-bold text-[#2c2520]">${m.nom_affiche}</span>
               ${m.updated_at ? `<span class="text-[10px] text-[#8c7f73]">${new Date(m.updated_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</span>` : ''}
             </div>
-            <select onchange="updateMood('${m.membre_id}', '${m.nom_affiche}', this.value)" class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-[#e2d9ce] text-xs font-medium text-[#2c2520]">
+            <select onchange="updateMood('${m.membre_id}', '${m.nom_affiche.replace(/'/g, "\\'")}', this.value)" class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-[#e2d9ce] text-xs font-medium text-[#2c2520]">
               ${customOption}${optionsHtml}
             </select>
-            <input type="text" value="${(m.message || '').replace(/"/g, '&quot;')}" onchange="updateMoodMessage('${m.membre_id}', '${m.nom_affiche}', this.value)" placeholder="Note rapide..." class="w-full px-2.5 py-1 rounded-lg bg-white/80 border border-[#ebe4da] text-[11px] text-[#5c524a]" />
+            <input type="text" value="${(m.message || '').replace(/"/g, '&quot;')}" onchange="updateMoodMessage('${m.membre_id}', '${m.nom_affiche.replace(/'/g, "\\'")}', this.value)" placeholder="Note rapide..." class="w-full px-2.5 py-1 rounded-lg bg-white/80 border border-[#ebe4da] text-[11px] text-[#5c524a]" />
           </div>
         `;
       }).join('');
@@ -915,7 +1056,6 @@
       `;
     }
 
-    // Planning hebdomadaire (Lundi -> Dimanche)
     function changeWeek(delta) { weekOffset += delta; renderWeekPlanning(); }
     function resetWeek() { weekOffset = 0; renderWeekPlanning(); }
 
@@ -955,7 +1095,7 @@
                 ${dayEvents.length
                   ? dayEvents.map(ev => {
                       const timeStr = new Date(ev.date_debut).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-                      const badgeCls = PERSON_BADGES[ev.personne] || PERSON_BADGES['Famille'];
+                      const badgeCls = getPersonBadge(ev.personne || 'Famille');
                       return `
                         <div class="p-2 rounded-xl bg-white border border-[#ebe4da] space-y-1 shadow-2xs">
                           <div class="flex items-center justify-between gap-1">
@@ -964,7 +1104,10 @@
                           </div>
                           <p class="text-xs font-semibold text-[#2c2520] leading-snug">${ev.titre}</p>
                           ${ev.lieu ? `<p class="text-[10px] text-[#7c7167]">📍 ${ev.lieu}</p>` : ''}
-                          <span class="inline-block text-[9px] font-semibold px-1.5 py-0.5 rounded border ${badgeCls}">${ev.personne || 'Famille'}</span>
+                          <div class="flex flex-wrap gap-1">
+                            <span class="inline-block text-[9px] font-semibold px-1.5 py-0.5 rounded border ${badgeCls}">${ev.personne || 'Famille'}</span>
+                            ${ev.categorie ? `<span class="inline-block text-[9px] font-medium px-1.5 py-0.5 rounded bg-stone-100 text-stone-600">${ev.categorie}</span>` : ''}
+                          </div>
                         </div>
                       `;
                     }).join('')
@@ -978,7 +1121,6 @@
       grid.innerHTML = html;
     }
 
-    // Calendrier mensuel interactif
     function changeMonth(delta) {
       calMonthDate = new Date(calMonthDate.getFullYear(), calMonthDate.getMonth() + delta, 1);
       renderCalendar();
@@ -1044,13 +1186,14 @@
       selContainer.innerHTML = selEvents.length
         ? selEvents.map(ev => {
             const timeStr = new Date(ev.date_debut).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-            const badgeCls = PERSON_BADGES[ev.personne] || PERSON_BADGES['Famille'];
+            const badgeCls = getPersonBadge(ev.personne || 'Famille');
             return `
               <div class="p-2.5 rounded-xl bg-[#faf7f2] border border-[#ebe4da] flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2.5">
+                <div class="flex flex-wrap items-center gap-2">
                   <span class="text-xs font-bold text-[#7c7167]">${timeStr}</span>
                   <span class="text-xs font-semibold text-[#2c2520]">${ev.titre}</span>
                   <span class="text-[10px] font-semibold px-2 py-0.5 rounded border ${badgeCls}">${ev.personne || 'Famille'}</span>
+                  ${ev.categorie ? `<span class="text-[10px] px-2 py-0.5 rounded bg-stone-100 text-stone-600">${ev.categorie}</span>` : ''}
                 </div>
                 <button onclick="deleteEvent('${ev.id}')" class="text-xs text-red-600 hover:underline">Supprimer</button>
               </div>
@@ -1124,7 +1267,7 @@
 
     // 10. Navigation & Modale & Export/Import
     function switchTab(tab) {
-      ['accueil', 'planning', 'calendrier', 'taches', 'courses', 'menus'].forEach(t => {
+      ['accueil', 'planning', 'calendrier', 'taches', 'courses', 'menus', 'parametres'].forEach(t => {
         document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
       });
       document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -1158,6 +1301,7 @@
       localStorage.setItem('ft_ntfy_topic', config.ntfyTopic);
       updateNtfyBadge();
       syncAll(true);
+      setupRealtime();
     }
 
     function exportJson() {
@@ -1176,6 +1320,8 @@
         try {
           const parsed = JSON.parse(e.target.result);
           state = { ...state, ...parsed };
+          if (parsed.appConfig) localStorage.setItem('ft_app_config', JSON.stringify(parsed.appConfig));
+          mergeMoodsWithMembers(state.moods);
           renderAll();
           closeSyncModal();
         } catch (err) {
@@ -1185,13 +1331,69 @@
       reader.readAsText(file);
     }
 
-    // Initialisation au chargement + rafraîchissement auto
+    // 11. Supabase Realtime (mise à jour instantanée sans refresh)
+    let rtClient = null;
+    let rtChannel = null;
+    let rtDebounce = null;
+
+    function scheduleRealtimeSync() {
+      clearTimeout(rtDebounce);
+      rtDebounce = setTimeout(() => {
+        if (document.visibilityState !== 'visible') return;
+        if (Date.now() - lastEditAt < 2500 || isSyncing) return;
+        syncAll(false);
+      }, 400);
+    }
+
+    function setupRealtime() {
+      if (!window.supabase || !config.url.trim() || !config.key.trim()) return;
+
+      if (rtChannel && rtClient) {
+        rtClient.removeChannel(rtChannel);
+        rtChannel = null;
+      }
+
+      const cleanUrl = config.url.trim().replace(/\/+$/, '');
+      rtClient = window.supabase.createClient(cleanUrl, config.key.trim());
+
+      const foyerId = config.foyer.trim();
+      const channel = rtClient.channel(`foyer-rt-${foyerId}`);
+
+      ['membres_humeurs', 'evenements', 'taches', 'courses', 'menus'].forEach(table => {
+        channel.on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table, filter: `foyer_id=eq.${foyerId}` },
+          () => scheduleRealtimeSync()
+        );
+      });
+
+      channel.on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'foyers', filter: `id=eq.${foyerId}` },
+        () => scheduleRealtimeSync()
+      );
+
+      rtChannel = channel.subscribe(status => {
+        if (status === 'SUBSCRIBED') {
+          console.log('Realtime actif pour', foyerId);
+        }
+      });
+    }
+
+    // Initialisation
     updateNtfyBadge();
+    mergeMoodsWithMembers([]);
     loadWeather();
     renderAll();
-    if (config.key) syncAll();
+    if (config.key) {
+      syncAll(true);
+      setupRealtime();
+    }
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && config.key) syncAll();
+      if (document.visibilityState === 'visible' && config.key) {
+        syncAll(true);
+        if (!rtChannel) setupRealtime();
+      }
     });
   </script>
 </body>
