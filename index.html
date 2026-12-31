@@ -45,10 +45,10 @@
         <p id="today-date" class="text-xs text-[#7c7167] capitalize"></p>
       </div>
       <div class="flex items-center gap-1.5">
-        <span id="ntfy-pill" onclick="openSyncModal()" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-medium bg-white border border-[#ebe4da] text-[#5c524a] cursor-pointer hover:bg-stone-50" title="Configurer les notifications ntfy">
-          🔔 <span id="ntfy-pill-text">Notifs off</span>
+        <span id="tg-pill" onclick="openSyncModal()" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-medium bg-white border border-[#ebe4da] text-[#5c524a] cursor-pointer hover:bg-stone-50" title="Configurer les alertes Telegram">
+          ✈️ <span id="tg-pill-text">Telegram off</span>
         </span>
-        <button type="button" onclick="syncAll()" id="quick-sync-btn" class="px-2.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-[#ebe4da] text-[#2c2520] hover:bg-stone-100 transition" title="Synchroniser maintenant">↻</button>
+        <button type="button" onclick="syncAll(true)" id="quick-sync-btn" class="px-2.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-[#ebe4da] text-[#2c2520] hover:bg-stone-100 transition" title="Synchroniser maintenant">↻</button>
         <button onclick="openSyncModal()" id="sync-badge" class="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-amber-100 text-amber-900 border border-amber-200 transition">
           <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
           <span id="sync-label">Configurer synchro</span>
@@ -285,13 +285,13 @@
 
   </main>
 
-  <!-- MODALE SYNCHRONISATION SUPABASE & NOTIFICATIONS NTFY -->
+  <!-- MODALE SYNCHRONISATION SUPABASE & ALERTES TELEGRAM -->
   <div id="sync-modal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-xl border border-[#ebe4da] max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <h2 class="text-base font-bold text-[#2c2520]">Synchronisation & Notifications</h2>
-          <p class="text-xs text-[#7c7167]">Supabase Realtime + alertes mobiles ntfy</p>
+          <h2 class="text-base font-bold text-[#2c2520]">Synchronisation & Alertes Telegram</h2>
+          <p class="text-xs text-[#7c7167]">Supabase Realtime + Edge Function telegram-notify</p>
         </div>
         <button onclick="closeSyncModal()" class="w-8 h-8 rounded-full hover:bg-stone-100 flex items-center justify-center text-stone-500">✕</button>
       </div>
@@ -314,11 +314,13 @@
 
         <div class="pt-2 border-t border-[#ebe4da] space-y-2">
           <div class="flex items-center justify-between">
-            <label class="block text-xs font-semibold text-[#2c2520]">Canal secret ntfy (notifications mobiles)</label>
-            <button type="button" onclick="testNtfy()" class="text-[11px] font-semibold text-amber-800 hover:underline">🔔 Tester la notif</button>
+            <label class="flex items-center gap-2 text-xs font-semibold text-[#2c2520] cursor-pointer">
+              <input id="cfg-tg-enabled" type="checkbox" class="rounded" />
+              Activer les notifications Telegram
+            </label>
+            <button type="button" onclick="testTelegram()" class="text-[11px] font-semibold text-amber-800 hover:underline">✈️ Tester Telegram</button>
           </div>
-          <input id="cfg-ntfy" type="text" placeholder="Ex: foyer-thomelet-81000-secret" class="w-full px-3 py-2 rounded-xl border border-[#e2d9ce] text-sm font-mono text-xs" />
-          <p class="text-[11px] text-[#7c7167]">Abonnez-vous à ce même nom de canal dans l'application <strong>ntfy</strong> sur le Samsung et l'iPhone. Laissez vide pour désactiver.</p>
+          <p class="text-[11px] text-[#7c7167]">Le token du bot et le <code>chat_id</code> restent dans les secrets de l'Edge Function <strong>telegram-notify</strong>.</p>
         </div>
       </div>
 
@@ -338,7 +340,7 @@
   </div>
 
   <script>
-    // 1. Manifest PWA dynamique pour mode standalone (plein écran Android/iOS)
+    // 1. Manifest PWA dynamique pour mode standalone
     (function setupManifest() {
       const manifest = {
         name: "Famille Thomelet",
@@ -362,7 +364,6 @@
     // 2. Configuration & valeurs par défaut
     const DEFAULT_URL = 'https://pxnrozrhebmccoyvkzbk.supabase.co';
     const DEFAULT_FOYER = 'foyer_thomelet';
-    const APP_PUBLIC_URL = 'https://cilwoler.github.io/famille-thomelet/';
     const DAYS_OF_WEEK = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
 
     const DEFAULT_APP_CONFIG = {
@@ -415,7 +416,7 @@
       url: localStorage.getItem('ft_sb_url') || DEFAULT_URL,
       key: localStorage.getItem('ft_sb_key') || '',
       foyer: localStorage.getItem('ft_sb_foyer') || DEFAULT_FOYER,
-      ntfyTopic: localStorage.getItem('ft_ntfy_topic') || ''
+      telegramEnabled: localStorage.getItem('ft_tg_enabled') !== 'false'
     };
 
     let state = {
@@ -438,45 +439,69 @@
       return `${y}-${m}-${day}`;
     }
 
-    // 3. Notifications push mobiles via ntfy.sh
-    function updateNtfyBadge() {
-      const pill = document.getElementById('ntfy-pill');
-      const txt = document.getElementById('ntfy-pill-text');
-      const topic = (config.ntfyTopic || '').trim();
-      if (topic) {
-        pill.className = 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-medium bg-emerald-50 border border-emerald-200 text-emerald-800 cursor-pointer';
-        txt.textContent = 'Notifs actives';
+    // 3. Alertes Telegram via Supabase Edge Function (sans CORS ni token exposé)
+    function updateTelegramBadge() {
+      const pill = document.getElementById('tg-pill');
+      const txt = document.getElementById('tg-pill-text');
+      if (config.telegramEnabled && config.key.trim()) {
+        pill.className = 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-medium bg-sky-50 border border-sky-200 text-sky-900 cursor-pointer';
+        txt.textContent = 'Telegram actif';
       } else {
         pill.className = 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-medium bg-white border border-[#ebe4da] text-[#7c7167] cursor-pointer';
-        txt.textContent = 'Notifs off';
+        txt.textContent = 'Telegram off';
       }
     }
 
-    async function sendNtfy(title, message, tag = 'house') {
-      const topic = (config.ntfyTopic || '').trim();
-      if (!topic) return;
+    async function sendTelegram(title, message, tag = 'house', force = false) {
+      if (!force && !config.telegramEnabled) return { ok: false, reason: 'Désactivé' };
+      const cleanUrl = config.url.trim().replace(/\/+$/, '');
+      const cleanKey = config.key.trim();
+      if (!cleanUrl || !cleanKey) return { ok: false, reason: 'Config Supabase manquante' };
+
       try {
-        await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}`, {
+        const res = await fetch(`${cleanUrl}/functions/v1/telegram-notify`, {
           method: 'POST',
-          headers: { 'Title': title, 'Tags': tag, 'Click': APP_PUBLIC_URL },
-          body: message
+          headers: {
+            'apikey': cleanKey,
+            'Authorization': `Bearer ${cleanKey}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            title,
+            message,
+            tag,
+            foyer_id: config.foyer.trim()
+          })
         });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || data.ok === false) {
+          console.warn('Échec Telegram:', data.error || res.status);
+          return { ok: false, reason: data.error || `HTTP ${res.status}` };
+        }
+        return { ok: true };
       } catch (e) {
-        console.warn('Échec notification ntfy:', e);
+        console.warn('Échec réseau Telegram:', e);
+        return { ok: false, reason: e.message || 'Erreur réseau' };
       }
     }
 
-    async function testNtfy() {
-      const topicInput = document.getElementById('cfg-ntfy').value.trim();
-      if (!topicInput) {
-        alert('Renseignez d’abord un nom de canal secret ntfy.');
-        return;
+    async function testTelegram() {
+      const enabled = document.getElementById('cfg-tg-enabled').checked;
+      config.telegramEnabled = enabled;
+      localStorage.setItem('ft_tg_enabled', String(enabled));
+      updateTelegramBadge();
+
+      const res = await sendTelegram(
+        'Famille Thomelet',
+        'Test réussi ! Les alertes Telegram fonctionnent sur iPhone et Samsung.',
+        'tada',
+        true
+      );
+      if (res.ok) {
+        alert('Message de test envoyé dans le groupe Telegram.');
+      } else {
+        alert('Échec du test Telegram : ' + res.reason);
       }
-      config.ntfyTopic = topicInput;
-      localStorage.setItem('ft_ntfy_topic', topicInput);
-      updateNtfyBadge();
-      await sendNtfy('Famille Thomelet', 'Test réussi ! Vos téléphones recevront bien les alertes.', 'tada');
-      alert('Notification de test envoyée sur le canal : ' + topicInput);
     }
 
     // 4. Date & Météo (Albi via Open-Meteo)
@@ -553,7 +578,7 @@
       }
     }
 
-    // 6. Chargement complet (données + configuration foyer)
+    // 6. Chargement complet
     function mergeMoodsWithMembers(moodsData) {
       const defaultMood = state.appConfig.humeurs[0] || 'En forme 😄';
       state.moods = state.appConfig.membres.map(name => {
@@ -619,6 +644,7 @@
         });
 
         setSyncStatus('ok', 'Synchronisé');
+        updateTelegramBadge();
         renderAll();
         if (fromModal) closeSyncModal();
       } catch (err) {
@@ -637,7 +663,7 @@
       }
     }
 
-    // 7. Gestion de la configuration (membres, catégories, humeurs)
+    // 7. Configuration dynamique
     async function saveAppConfig(actionLabel) {
       localStorage.setItem('ft_app_config', JSON.stringify(state.appConfig));
       mergeMoodsWithMembers(state.moods);
@@ -652,7 +678,7 @@
           body: JSON.stringify({ config_json: state.appConfig })
         });
         setSyncStatus('ok', 'Synchronisé');
-        if (actionLabel) sendNtfy('Paramètres mis à jour', actionLabel, 'gear');
+        if (actionLabel) sendTelegram('Paramètres mis à jour', actionLabel, 'gear');
       } catch (e) {
         setSyncStatus('err', 'Erreur synchro');
       }
@@ -662,8 +688,7 @@
       e.preventDefault();
       const input = document.getElementById(inputId);
       const val = input.value.trim();
-      if (!val) return;
-      if (state.appConfig[key].includes(val)) {
+      if (!val || state.appConfig[key].includes(val)) {
         input.value = '';
         return;
       }
@@ -718,7 +743,7 @@
       renderChips(state.appConfig.humeurs, 'humeurs', 'cfg-moods-list');
     }
 
-    // 8. Actions unitaires par table + notifications ntfy
+    // 8. Actions métier + Telegram
     async function updateMood(membreId, nomAffiche, newMood) {
       const idx = state.moods.findIndex(m => m.membre_id === membreId);
       const currentMsg = idx >= 0 ? (state.moods[idx].message || '') : '';
@@ -744,7 +769,7 @@
           })
         });
         setSyncStatus('ok', 'Synchronisé');
-        sendNtfy('Humeur mise à jour', `${nomAffiche} : ${newMood}${currentMsg ? ' (' + currentMsg + ')' : ''}`, 'bust_in_silhouette');
+        sendTelegram('Humeur mise à jour', `${nomAffiche} : ${newMood}${currentMsg ? ' (' + currentMsg + ')' : ''}`, 'bust_in_silhouette');
       } catch (e) {
         setSyncStatus('err', 'Erreur synchro');
       }
@@ -773,7 +798,7 @@
           })
         });
         setSyncStatus('ok', 'Synchronisé');
-        sendNtfy('Note de statut', `${nomAffiche} (${currentMood}) : ${newMessage || 'Note effacée'}`, 'memo');
+        sendTelegram('Note de statut', `${nomAffiche} (${currentMood}) : ${newMessage || 'Note effacée'}`, 'memo');
       } catch (e) {
         setSyncStatus('err', 'Erreur synchro');
       }
@@ -807,7 +832,7 @@
           })
         });
         await syncAll(true);
-        sendNtfy('Nouvel événement', `${titre} (${personne} · ${categorie}) · ${dateLabel}${lieu ? ' à ' + lieu : ''}`, 'calendar');
+        sendTelegram('Nouvel événement', `${titre} (${personne} · ${categorie}) · ${dateLabel}${lieu ? ' à ' + lieu : ''}`, 'calendar');
       } catch (err) {
         setSyncStatus('err', 'Erreur synchro');
       }
@@ -840,7 +865,7 @@
           })
         });
         await syncAll(true);
-        sendNtfy('Nouvel événement', `${titre} (${personne} · ${categorie}) · ${dateLabel}`, 'calendar');
+        sendTelegram('Nouvel événement', `${titre} (${personne} · ${categorie}) · ${dateLabel}`, 'calendar');
       } catch (err) {
         setSyncStatus('err', 'Erreur synchro');
       }
@@ -852,7 +877,7 @@
         setSyncStatus('syncing', 'Suppression...');
         await sbFetch(`evenements?id=eq.${id}`, { method: 'DELETE' });
         await syncAll(true);
-        sendNtfy('Événement supprimé', ev ? `${ev.titre} (${ev.personne || 'Famille'})` : 'Un événement a été supprimé', 'wastebasket');
+        sendTelegram('Événement supprimé', ev ? `${ev.titre} (${ev.personne || 'Famille'})` : 'Un événement a été supprimé', 'wastebasket');
       } catch (err) {
         setSyncStatus('err', 'Erreur synchro');
       }
@@ -879,7 +904,7 @@
           })
         });
         await syncAll(true);
-        sendNtfy('Nouvelle tâche', `${titre} (Pour : ${assignee}${echeance ? ' · Échéance ' + echeance : ''})`, 'pushpin');
+        sendTelegram('Nouvelle tâche', `${titre} (Pour : ${assignee}${echeance ? ' · Échéance ' + echeance : ''})`, 'pushpin');
       } catch (err) {
         setSyncStatus('err', 'Erreur synchro');
       }
@@ -895,7 +920,7 @@
           body: JSON.stringify({ terminee: nextState, updated_at: new Date().toISOString() })
         });
         await syncAll(true);
-        sendNtfy(
+        sendTelegram(
           nextState ? 'Tâche terminée' : 'Tâche réouverte',
           task ? `${task.titre} (${task.assignee || 'Famille'})` : 'Statut de tâche mis à jour',
           nextState ? 'white_check_mark' : 'arrows_counterclockwise'
@@ -910,7 +935,7 @@
       try {
         await sbFetch(`taches?id=eq.${id}`, { method: 'DELETE' });
         await syncAll(true);
-        sendNtfy('Tâche supprimée', task ? task.titre : 'Une tâche a été supprimée', 'wastebasket');
+        sendTelegram('Tâche supprimée', task ? task.titre : 'Une tâche a été supprimée', 'wastebasket');
       } catch (err) {}
     }
 
@@ -933,7 +958,7 @@
           })
         });
         await syncAll(true);
-        sendNtfy('Liste de courses', `+ ${article}${quantite ? ' (' + quantite + ')' : ''}`, 'shopping_cart');
+        sendTelegram('Liste de courses', `+ ${article}${quantite ? ' (' + quantite + ')' : ''}`, 'shopping_cart');
       } catch (err) {
         setSyncStatus('err', 'Erreur synchro');
       }
@@ -948,7 +973,7 @@
           body: JSON.stringify({ coche: nextState, updated_at: new Date().toISOString() })
         });
         await syncAll(true);
-        if (item) sendNtfy('Courses mises à jour', `${nextState ? '✓ Pris' : '↺ Remis'} : ${item.article}`, 'shopping_cart');
+        if (item) sendTelegram('Courses mises à jour', `${nextState ? '✓ Pris' : '↺ Remis'} : ${item.article}`, 'shopping_cart');
       } catch (err) {}
     }
 
@@ -957,7 +982,7 @@
       try {
         await sbFetch(`courses?foyer_id=eq.${fid}&coche=eq.true`, { method: 'DELETE' });
         await syncAll(true);
-        sendNtfy('Courses nettoyées', 'Les articles cochés ont été supprimés de la liste.', 'wastebasket');
+        sendTelegram('Courses nettoyées', 'Les articles cochés ont été supprimés de la liste.', 'wastebasket');
       } catch (err) {}
     }
 
@@ -979,7 +1004,7 @@
           })
         });
         setSyncStatus('ok', 'Synchronisé');
-        sendNtfy('Menu modifié', `${jour} (${slot}) : ${val || 'Non défini'}`, 'fork_and_knife');
+        sendTelegram('Menu modifié', `${jour} (${slot}) : ${val || 'Non défini'}`, 'fork_and_knife');
       } catch (err) {
         setSyncStatus('err', 'Erreur synchro');
       }
@@ -1282,7 +1307,7 @@
       document.getElementById('cfg-url').value = config.url;
       document.getElementById('cfg-key').value = config.key;
       document.getElementById('cfg-foyer').value = config.foyer;
-      document.getElementById('cfg-ntfy').value = config.ntfyTopic;
+      document.getElementById('cfg-tg-enabled').checked = config.telegramEnabled;
       document.getElementById('sync-modal').classList.remove('hidden');
     }
 
@@ -1294,12 +1319,12 @@
       config.url = document.getElementById('cfg-url').value.trim();
       config.key = document.getElementById('cfg-key').value.trim();
       config.foyer = document.getElementById('cfg-foyer').value.trim() || DEFAULT_FOYER;
-      config.ntfyTopic = document.getElementById('cfg-ntfy').value.trim();
+      config.telegramEnabled = document.getElementById('cfg-tg-enabled').checked;
       localStorage.setItem('ft_sb_url', config.url);
       localStorage.setItem('ft_sb_key', config.key);
       localStorage.setItem('ft_sb_foyer', config.foyer);
-      localStorage.setItem('ft_ntfy_topic', config.ntfyTopic);
-      updateNtfyBadge();
+      localStorage.setItem('ft_tg_enabled', String(config.telegramEnabled));
+      updateTelegramBadge();
       syncAll(true);
       setupRealtime();
     }
@@ -1331,7 +1356,7 @@
       reader.readAsText(file);
     }
 
-    // 11. Supabase Realtime (mise à jour instantanée sans refresh)
+    // 11. Supabase Realtime
     let rtClient = null;
     let rtChannel = null;
     let rtDebounce = null;
@@ -1381,7 +1406,7 @@
     }
 
     // Initialisation
-    updateNtfyBadge();
+    updateTelegramBadge();
     mergeMoodsWithMembers([]);
     loadWeather();
     renderAll();
